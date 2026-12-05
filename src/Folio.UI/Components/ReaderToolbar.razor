@@ -1,19 +1,29 @@
 @using Folio.Domain.Enums
 <header class="folio-reader-toolbar">
-    <button class="folio-icon-button" aria-label="Back to library" title="Back to library (Esc)" @onclick="OnBack"><Icon Svg="@Icons.Outlined.LocalLibrary" Small="true" /></button>
-    <button class="folio-reader-title @(IsOutlineOpen ? "active" : "")" aria-label="@($"Contents and bookmarks for {Title}")" aria-expanded="@IsOutlineOpen" title="Contents and bookmarks" @onclick="OnToggleOutline">@Title</button>
-    <div class="folio-reader-page-controls"><button class="folio-icon-button" aria-label="Previous page" disabled="@(CurrentPage <= 1)" @onclick="OnPrevPage"><Icon Svg="@Icons.Filled.ChevronLeft" Small="true" /></button><button class="folio-page-indicator" title="Go to page (Ctrl G)" @onclick="OnOpenGoToPage">@CurrentPage <span>/ @TotalPages</span></button><button class="folio-icon-button" aria-label="Next page" disabled="@(CurrentPage >= TotalPages)" @onclick="OnNextPage"><Icon Svg="@Icons.Filled.ChevronRight" Small="true" /></button></div>
-    <div class="folio-reader-zoom"><button class="folio-icon-button" aria-label="Zoom out" @onclick="OnZoomOut"><Icon Svg="@Icons.Filled.Remove" Small="true" /></button><span>@FormatZoom()</span><button class="folio-icon-button" aria-label="Zoom in" @onclick="OnZoomIn"><Icon Svg="@Icons.Filled.Add" Small="true" /></button></div>
+    <FolioButton Label="Library" Icon="@Icons.Filled.ArrowBack" Variant="FolioButton.ButtonVariant.Ghost" Small="true" AriaLabel="Back to library" Tooltip="Back to library (Esc)" OnClick="OnBack" />
     <span class="folio-toolbar-divider"></span>
-    <button class="folio-icon-button @(IsSearchOpen ? "active" : "")" aria-label="Find in book" title="Find in book (Ctrl F)" @onclick="OnToggleSearch"><Icon Svg="@Icons.Outlined.Search" Small="true" /></button>
-    <button class="folio-icon-button @(IsDogEared ? "active" : "")" aria-label="Bookmark current page" aria-pressed="@IsDogEared" title="Bookmark current page (Ctrl D)" @onclick="OnToggleDogEar"><Icon Svg="@(IsDogEared ? Icons.Filled.Bookmark : Icons.Outlined.BookmarkBorder)" Small="true" /></button>
-    <Menu Label="Reader options" Icon="@Icons.Filled.MoreHoriz" AlignEnd="true">
-        <MenuItem Icon="@Icons.Outlined.FitScreen" OnClick="OnFitWidth">Fit width</MenuItem>
-        <MenuItem Icon="@Icons.Outlined.CropFree" OnClick="OnFitPage">Fit page</MenuItem>
+    <IconButton Label="Contents and bookmarks" Icon="@Icons.Outlined.Toc" Active="@IsOutlineOpen" Expanded="@IsOutlineOpen" OnClick="OnToggleOutline" />
+    <span class="folio-reader-title" title="@Title">@Title</span>
+    <div class="folio-reader-page-controls" role="group" aria-label="Pages">
+        <IconButton Small="true" Label="Previous page" Icon="@Icons.Filled.ChevronLeft" Disabled="@(CurrentPage <= 1)" OnClick="OnPrevPage" />
+        <button type="button" class="folio-page-indicator" aria-label="@($"Page {CurrentPage} of {TotalPages}. Go to page")" title="Go to page (Ctrl G)" @onclick="OnOpenGoToPage">@CurrentPage <span>/ @TotalPages</span></button>
+        <IconButton Small="true" Label="Next page" Icon="@Icons.Filled.ChevronRight" Disabled="@(CurrentPage >= TotalPages)" OnClick="OnNextPage" />
+    </div>
+    <div class="folio-reader-zoom" role="group" aria-label="Zoom">
+        <IconButton Small="true" Label="Zoom out" Tooltip="Zoom out (Ctrl −)" Icon="@Icons.Outlined.ZoomOut" OnClick="OnZoomOut" />
+        <span aria-live="polite">@FormatZoom()</span>
+        <IconButton Small="true" Label="Zoom in" Tooltip="Zoom in (Ctrl +)" Icon="@Icons.Outlined.ZoomIn" OnClick="OnZoomIn" />
+        <IconButton Small="true" Label="Fit width" Icon="@Icons.Outlined.FitScreen" Active="@(Zoom == -1)" Pressed="@(Zoom == -1)" OnClick="OnFitWidth" />
+        <IconButton Small="true" Label="Fit page" Icon="@Icons.Outlined.CropFree" Active="@(Zoom == -2)" Pressed="@(Zoom == -2)" OnClick="OnFitPage" />
+    </div>
+    <span class="folio-toolbar-divider"></span>
+    <IconButton Label="Find in book" Tooltip="Find in book (Ctrl F)" Icon="@Icons.Outlined.Search" Active="@IsSearchOpen" Expanded="@IsSearchOpen" OnClick="OnToggleSearch" />
+    <IconButton Label="Bookmark this page" Tooltip="@(IsDogEared ? "Remove bookmark (Ctrl D)" : "Bookmark this page (Ctrl D)")" Icon="@(IsDogEared ? Icons.Filled.Bookmark : Icons.Outlined.BookmarkBorder)" Active="@IsDogEared" Pressed="@IsDogEared" OnClick="OnToggleDogEar" />
+    <Menu Label="More reader options" Icon="@Icons.Filled.MoreHoriz" AlignEnd="true">
         <MenuItem Icon="@Icons.Outlined.RotateRight" OnClick="OnRotateClockwise">Rotate clockwise</MenuItem>
-        <MenuItem Icon="@Icons.Outlined.ViewStream" OnClick="OnToggleLayoutMode">@(LayoutMode == ReaderViewMode.Continuous ? "Single page" : "Continuous scroll")</MenuItem>
+        <MenuItem Icon="@Icons.Outlined.ViewStream" OnClick="OnToggleLayoutMode">@(LayoutMode == ReaderViewMode.Continuous ? "Show one page at a time" : "Scroll continuously")</MenuItem>
         <MenuDivider />
-        <MenuItem Icon="@Icons.Outlined.Fullscreen" OnClick="OnToggleZenMode">@(IsZenMode ? "Exit focus mode" : "Focus mode (F11)")</MenuItem>
+        <MenuItem Icon="@Icons.Outlined.Fullscreen" OnClick="OnToggleZenMode">@(IsZenMode ? "Exit focus mode (F11)" : "Focus mode (F11)")</MenuItem>
     </Menu>
 </header>
 @code {

@@ -3,9 +3,9 @@
 @inject ScopedWork Work
 @inject IDocumentTextService Text
 <section class="folio-search-page">
-    <div class="folio-eyebrow">ACROSS YOUR LIBRARY</div><h1>Search PDF contents</h1>
+    <h1 class="folio-display">Search inside your books</h1>
     <p class="folio-muted">Find words inside PDFs, highlights, bookmarks, and book details. Scanned PDFs without a text layer cannot be searched and are listed below.</p>
-    @if (_busy) { <p role="status">@_status</p><ProgressBar Label="Searching" /><button class="folio-subtle-btn" @onclick="Cancel">Cancel search</button> }
+    @if (_busy) { <p role="status">@_status</p><ProgressBar Label="Searching" /><button class="folio-btn is-secondary" @onclick="Cancel">Cancel search</button> }
     @if (_error != null) { <p class="folio-error-text" role="alert">@_error</p> }
     @if (_warnings.Count > 0) { <details class="folio-index-warnings"><summary>Some PDFs could not be indexed (@_warnings.Count)</summary>@foreach (var warning in _warnings) { <p>@warning</p> }</details> }
     @if (!_busy && string.IsNullOrWhiteSpace(Query)) { <p>Enter a phrase in the search box.</p> }
@@ -16,7 +16,7 @@
         </button>
     }
     @if (!_busy && _ran && _results.Count == 0 && _error == null) { <p>No matches found.</p> }
-    @if (!_busy && !string.IsNullOrWhiteSpace(Query)) { <button class="folio-subtle-btn" @onclick="Retry">Search again</button> }
+    @if (!_busy && !string.IsNullOrWhiteSpace(Query)) { <button class="folio-btn is-secondary" @onclick="Retry">Search again</button> }
 </section>
 @code {
     [Parameter] public string Query { get; set; } = "";

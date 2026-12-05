@@ -1,0 +1,18 @@
+@* An icon-only button. Label is required: it is the accessible name and the hover tooltip. *@
+<button type="button" class="folio-icon-button @(Small ? "is-small" : "") @(Active ? "active" : "") @Class" aria-label="@Label" title="@(Tooltip ?? Label)" aria-pressed="@(Pressed?.ToString().ToLowerInvariant())" aria-expanded="@(Expanded?.ToString().ToLowerInvariant())" disabled="@Disabled" @onclick="OnClick" @attributes="Attributes">
+    <Icon Svg="@Icon" Small="@Small" />
+</button>
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    /// <summary>Tooltip when it should say more than the label, e.g. "Find in book (Ctrl F)".</summary>
+    [Parameter] public string? Tooltip { get; set; }
+    [Parameter] public bool Small { get; set; }
+    [Parameter] public bool Active { get; set; }
+    [Parameter] public bool? Pressed { get; set; }
+    [Parameter] public bool? Expanded { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+}

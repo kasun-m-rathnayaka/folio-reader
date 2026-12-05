@@ -2,8 +2,9 @@
 @inject IBookUrlResolver Urls
 @* A flat book cover: the PDF's first page, or the title on a coloured card when there is no cover image.
    Decorative: the surrounding button names the book. *@
-<div class="folio-cover @(Interactive ? "is-interactive" : "") @Class" style="--cover-h:@(Height.ToString("0.#", CultureInfo.InvariantCulture))px" aria-hidden="true">
+<div class="folio-cover @(Interactive ? "is-interactive" : "") @(Height < 100 ? "is-small" : "") @Class" style="--cover-h:@(Height.ToString("0.#", CultureInfo.InvariantCulture))px" aria-hidden="true">
     @if (_cover != null && !_failed) { <img src="@_cover" alt="" loading="lazy" decoding="async" draggable="false" @onerror="() => _failed = true" /> }
+    else if (Height < 100) { <div class="folio-cover-plain"><span class="folio-cover-plain-initial">@Initial</span></div> }
     else { <div class="folio-cover-plain"><span class="folio-cover-plain-title">@Book.Title</span><span class="folio-cover-plain-author">@Book.Author</span></div> }
 </div>
 @code {
@@ -14,6 +15,7 @@
     [Parameter] public bool Interactive { get; set; } = true;
     [Parameter] public string? Class { get; set; }
     private string? _cover, _coverKey; private bool _failed;
+    private string Initial => Book.Title.Trim() is { Length: > 0 } title ? char.ToUpper(title[0], CultureInfo.CurrentCulture).ToString() : "?";
     protected override async Task OnParametersSetAsync()
     {
         var key = $"{Book.Id}|{Book.CoverPath}";

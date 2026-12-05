@@ -18,21 +18,20 @@
         <button type="button" class="folio-skip-link" @onclick="SkipToContent">Skip to content</button>
         <aside class="folio-sidebar" aria-label="Main navigation">
             <button class="folio-brand" @onclick="() => Go(FolioRoutes.Home)" aria-label="Folio home" title="Folio home">
-                <span class="folio-wordmark">FOLIO</span>
+                <span class="folio-wordmark">Folio</span>
             </button>
             <nav aria-label="Library">
-            <div class="folio-nav-section">[ WORKSPACE ]</div>
-            <button class="folio-nav-link @Active(_route.Home || (_route.Shelf && _route.ShelfId == null && _route.Status == null))" aria-current="@Current(_route.Home)" @onclick="() => Go(FolioRoutes.Home)" title="Library"><Icon Svg="@Icons.Outlined.LocalLibrary" /><span>Library</span><small>@_counts.All</small></button>
-            <div class="folio-nav-section">[ READING ]</div>
-            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Reading)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Reading))" title="Currently reading"><Icon Svg="@Icons.Outlined.AutoStories" /><span>Currently reading</span><small>@_counts.Reading</small></button>
-            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.WantToRead)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.WantToRead))" title="Want to read"><Icon Svg="@Icons.Outlined.BookmarkBorder" /><span>Want to read</span><small>@_counts.WantToRead</small></button>
-            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Finished)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Finished))" title="Finished"><Icon Svg="@Icons.Outlined.CheckCircle" /><span>Finished</span><small>@_counts.Finished</small></button>
-            <div class="folio-nav-section folio-shelves-heading"><span>[ SHELVES ]</span><div class="folio-shelf-actions"><button aria-label="Manage shelves" title="Manage shelves" @onclick="ManageShelves"><Icon Svg="@Icons.Outlined.Tune" Small="true" /></button><button aria-label="Create shelf" title="Create shelf" @onclick="CreateShelf"><Icon Svg="@Icons.Filled.Add" Small="true" /></button></div></div>
+            <button class="folio-nav-link @Active(_route.Home || (_route.Shelf && _route.ShelfId == null && _route.Status == null))" aria-current="@Current(_route.Home)" @onclick="() => Go(FolioRoutes.Home)" title="All books"><Icon Svg="@Icons.Outlined.LocalLibrary" /><span>All books</span><small>@_counts.All</small></button>
+            <h2 class="folio-nav-section">Reading</h2>
+            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Reading)" aria-current="@Current(_route.Status == ReadingStatus.Reading)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Reading))" title="Currently reading"><Icon Svg="@Icons.Outlined.AutoStories" /><span>Currently reading</span><small>@_counts.Reading</small></button>
+            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.WantToRead)" aria-current="@Current(_route.Status == ReadingStatus.WantToRead)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.WantToRead))" title="Want to read"><Icon Svg="@Icons.Outlined.BookmarkBorder" /><span>Want to read</span><small>@_counts.WantToRead</small></button>
+            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Finished)" aria-current="@Current(_route.Status == ReadingStatus.Finished)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Finished))" title="Finished"><Icon Svg="@Icons.Outlined.CheckCircle" /><span>Finished</span><small>@_counts.Finished</small></button>
+            <div class="folio-nav-section folio-shelves-heading"><h2>Shelves</h2><div class="folio-shelf-actions"><IconButton Small="true" Label="Manage shelves" Icon="@Icons.Outlined.Tune" OnClick="ManageShelves" /><IconButton Small="true" Label="Create shelf" Icon="@Icons.Filled.Add" OnClick="CreateShelf" /></div></div>
             <div class="folio-shelves-list" role="region" aria-label="Shelves" tabindex="0">
                 @for (var i = 0; i < _shelves.Count; i++)
                 {
                     var shelf = _shelves[i]; var number = i + 1;
-                    <button class="folio-nav-link @Active(_route.ShelfId == shelf.Id)" aria-current="@Current(_route.ShelfId == shelf.Id)" @onclick="() => Go(FolioRoutes.Shelf(shelf.Id))" title="@shelf.Name"><Icon Svg="@Icons.Outlined.Folder" /><span>@shelf.Name</span>@if (number <= 9) { <small class="folio-mono" aria-hidden="true">@number</small> }</button>
+                    <button class="folio-nav-link @Active(_route.ShelfId == shelf.Id)" aria-current="@Current(_route.ShelfId == shelf.Id)" @onclick="() => Go(FolioRoutes.Shelf(shelf.Id))" title="@(number <= 9 ? $"{shelf.Name} (press {number})" : shelf.Name)"><Icon Svg="@Icons.Outlined.Folder" /><span>@shelf.Name</span></button>
                 }
                 @if (_shelves.Count == 0) { <p class="folio-sidebar-hint">Create a shelf to organize your books.</p> }
             </div>
@@ -44,18 +43,18 @@
         </aside>
         <section class="folio-shell-main">
             <header class="folio-app-header">
-                <button class="folio-icon-button" @onclick="ToggleSidebar" aria-label="Toggle sidebar"><Icon Svg="@Icons.Outlined.Menu" /></button>
-                <span class="folio-header-context folio-mono">[ @HeaderTitle.ToUpperInvariant() ]</span>
+                <IconButton Label="@(Preferences.Current.SidebarCollapsed ? "Show sidebar" : "Hide sidebar")" Icon="@(Preferences.Current.SidebarCollapsed ? Icons.Outlined.Menu : Icons.Outlined.MenuOpen)" Expanded="@(!Preferences.Current.SidebarCollapsed)" OnClick="ToggleSidebar" />
+                <span class="folio-header-context">@HeaderTitle</span>
                 @if (!_route.Settings)
                 {
                 <label class="folio-global-search"><Icon Svg="@Icons.Outlined.Search" Small="true" />
-                    <input id="folio-library-search" type="search" aria-label="Search library" placeholder="Search library… Enter for PDF text" value="@_search" @oninput="SearchInput" @onkeydown="SearchKey" /><kbd>Ctrl K</kbd>
+                    <input id="folio-library-search" type="search" aria-label="Search library" aria-keyshortcuts="Control+K" placeholder="Search titles and authors" title="Type to filter titles and authors. Press Enter to search inside your PDFs." value="@_search" @oninput="SearchInput" @onkeydown="SearchKey" /><kbd>Ctrl K</kbd>
                 </label>
                 }
                 else { <span class="folio-header-spacer"></span> }
-                <button class="folio-icon-button" @onclick="ToggleTheme" aria-label="Toggle light and dark theme"><Icon Svg="@(Preferences.Current.DarkMode ? Icons.Outlined.LightMode : Icons.Outlined.DarkMode)" Small="true" /></button>
-                <BracketButton Label="ADD BOOKS" Class="folio-add-books" AriaLabel="Add books" OnClick="ImportBooks" Disabled="@_importing" />
-                <button class="folio-icon-button" title="Import folder" aria-label="Import folder" @onclick="ImportFolder" disabled="@_importing"><Icon Svg="@Icons.Outlined.CreateNewFolder" /></button>
+                <IconButton Label="@(Preferences.Current.DarkMode ? "Switch to light theme" : "Switch to dark theme")" Icon="@(Preferences.Current.DarkMode ? Icons.Outlined.LightMode : Icons.Outlined.DarkMode)" OnClick="ToggleTheme" />
+                <IconButton Label="Add a folder of PDFs" Icon="@Icons.Outlined.CreateNewFolder" Disabled="@_importing" OnClick="ImportFolder" />
+                <FolioButton Label="Add books" Icon="@Icons.Filled.Add" Class="folio-add-books" Tooltip="Add PDF files to your library" Disabled="@_importing" OnClick="ImportBooks" />
             </header>
             <main id="folio-main" class="folio-page-body" tabindex="-1">
                 @if (!_inReader) { <CascadingValue Value="this" IsFixed="true">@Body</CascadingValue> }
@@ -68,8 +67,8 @@
     {
         <section class="folio-notification-card folio-import-panel" aria-live="polite">
             <div class="folio-notification-heading"><Icon Svg="@(_importResults.Any(r => r.Error != null) ? Icons.Outlined.ErrorOutline : Icons.Outlined.Info)" Small="true" /><strong>@(_importing ? "Importing books" : _importCancelled ? "Import stopped" : _importResults.Any(r => r.Error != null) ? "Import finished with issues" : "Import complete")</strong>
-                @if (_importing) { <button class="folio-subtle-btn" @onclick="() => _importCancellation?.Cancel()">Cancel</button> }
-                else { <button class="folio-icon-button" aria-label="Dismiss import results" @onclick="() => _importResults.Clear()"><Icon Svg="@Icons.Filled.Close" Small="true" /></button> }
+                @if (_importing) { <FolioButton Small="true" Label="Stop" OnClick="() => _importCancellation?.Cancel()" /> }
+                else { <IconButton Small="true" Label="Dismiss import results" Icon="@Icons.Filled.Close" OnClick="() => _importResults.Clear()" /> }
             </div>
             @if (_importing) { <ProgressBar Value="@(_importProgress * 100)" Label="Import progress" /> }
             else { <p>@_importResults.Count(r => r.Error == null && r.IsNew) added · @_importResults.Count(r => r.Error != null) failed</p> }
@@ -256,6 +255,13 @@
         catch (Exception ex) { Notifications.Add(ex.Message, Severity.Error, "Import failed"); }
         finally { _importing = false; _importCancellation.Dispose(); _importCancellation = null; await NotifyLibraryChangedAsync(); StateHasChanged(); }
         await DrainImports();
+        if (!_importing && !_importCancelled && _importResults.All(r => r.Error == null)) _ = DismissImportLater(_importResults.ToArray());
+    }
+    // A clean import summary goes away on its own; one with failures stays until dismissed.
+    private async Task DismissImportLater(ImportResult[] shown)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(10));
+        if (!_importing && _importResults.SequenceEqual(shown)) { _importResults.Clear(); await InvokeAsync(StateHasChanged); }
     }
     public void Dispose() { Inbox.Changed -= ImportQueued; Navigation.LocationChanged -= LocationChanged; _importCancellation?.Cancel(); _searchDelay?.Cancel(); }
 }

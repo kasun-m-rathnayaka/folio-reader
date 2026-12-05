@@ -4,13 +4,13 @@
 @inject NotificationService Notifications
 @inject NavigationManager Navigation
 <section class="folio-settings-page">
-    <div class="folio-eyebrow">[ SETTINGS ]</div><h1 class="folio-display">Settings</h1><p class="folio-muted">A comfortable reading space, saved on this device.</p>
-    <div class="folio-settings-group"><h2 class="folio-eyebrow">[ APPEARANCE ]</h2>
+    <h1 class="folio-display">Settings</h1><p class="folio-muted">A comfortable reading space, saved on this device.</p>
+    <div class="folio-settings-group"><h2>Appearance</h2>
         <label class="folio-switch"><input type="checkbox" role="switch" checked="@Preferences.Current.DarkMode" @onchange="e => ToggleDark(e.Value is true)" /><span class="folio-switch-track" aria-hidden="true"></span><span>Dark appearance</span></label>
         <label class="folio-settings-row">Interface text size <select aria-label="Interface text size" value="@Preferences.Current.FontScale" @onchange="SetScale"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
     </div>
-    <div class="folio-settings-group"><h2 class="folio-eyebrow">[ LIBRARY ]</h2>
-        <fieldset class="folio-settings-choice"><legend>Motion</legend>
+    <div class="folio-settings-group"><h2>Motion</h2>
+        <fieldset class="folio-settings-choice"><legend>Animations between screens and on hover</legend>
             @foreach (var (value, label, hint) in MotionChoices)
             {
                 <label><input type="radio" name="folio-motion" checked="@(Preferences.Current.Motion == value)" @onchange="() => Save(Preferences.Current with { Motion = value })" /><span>@label</span><small>@hint</small></label>
@@ -19,20 +19,20 @@
     </div>
     @if (Backup != null)
     {
-        <div class="folio-settings-group"><h2 class="folio-eyebrow">[ LIBRARY BACKUP ]</h2>
+        <div class="folio-settings-group"><h2>Library backup</h2>
             <p class="folio-muted">One file with your books, highlights, bookmarks and reading positions. Restore it on this or another PC.</p>
             @if (_storage != null)
             {
-                <p class="folio-mono folio-storage-status">@FormatBytes(_storage.UsedBytes) USED · @(_storage.Persistent ? "PROTECTED FROM CLEARING" : "MAY BE CLEARED BY THE BROWSER")</p>
+                <p class="folio-storage-status">Your library uses @FormatBytes(_storage.UsedBytes) on this PC.</p>
             }
             <div class="folio-settings-actions">
-                <BracketButton Label="EXPORT BACKUP" Disabled="@_busy" OnClick="ExportBackup" />
-                <BracketButton Label="RESTORE FROM BACKUP" Plus="false" Disabled="@_busy" OnClick="ImportBackup" />
+                <FolioButton Label="Export backup…" Icon="@Icons.Outlined.FileDownload" Disabled="@_busy" OnClick="ExportBackup" />
+                <FolioButton Label="Restore from backup…" Icon="@Icons.Outlined.FileUpload" Disabled="@_busy" OnClick="ImportBackup" />
             </div>
             @if (_busy) { <ProgressBar Value="@(_progress * 100)" Label="Backup progress" /> }
         </div>
     }
-    <div class="folio-settings-group"><h2 class="folio-eyebrow">[ SHORTCUTS ]</h2><dl class="folio-shortcuts">
+    <div class="folio-settings-group"><h2>Keyboard shortcuts</h2><dl class="folio-shortcuts">
         <dt>Open focused book</dt><dd>Enter</dd><dt>Book details</dt><dd>D</dd><dt>Shelf 1–9</dt><dd>1 – 9</dd><dt>Back</dt><dd>Esc</dd>
         <dt>Find in book</dt><dd>Ctrl F</dd><dt>Go to page</dt><dd>Ctrl G</dd><dt>Bookmark page</dt><dd>Ctrl D</dd><dt>Reader commands</dt><dd>Ctrl K</dd><dt>Focus mode</dt><dd>F11</dd></dl></div>
 </section>

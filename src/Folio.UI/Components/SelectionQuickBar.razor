@@ -3,42 +3,13 @@
 @if (IsVisible)
 {
     <div class="folio-selection-quick-bar" role="toolbar" aria-label="Text selection actions" @onmousedown:preventDefault="true" style="@_positionStyle">
-        <!-- Preset Colors -->
-        <button class="folio-color-circle-btn" style="background-color: #FFEB3B;"
-                @onclick="@(() => OnApplyHighlight.InvokeAsync((HighlightColor.Yellow, AnnotationType.Highlight)))"
-                title="Highlight Yellow"></button>
-
-        <button class="folio-color-circle-btn" style="background-color: #81C784;"
-                @onclick="@(() => OnApplyHighlight.InvokeAsync((HighlightColor.Green, AnnotationType.Highlight)))"
-                title="Highlight Green"></button>
-
-        <button class="folio-color-circle-btn" style="background-color: #64B5F6;"
-                @onclick="@(() => OnApplyHighlight.InvokeAsync((HighlightColor.Blue, AnnotationType.Highlight)))"
-                title="Highlight Blue"></button>
-
-        <button class="folio-color-circle-btn" style="background-color: #F48FB1;"
-                @onclick="@(() => OnApplyHighlight.InvokeAsync((HighlightColor.Pink, AnnotationType.Highlight)))"
-                title="Highlight Pink"></button>
-
-        <button class="folio-color-circle-btn" style="background-color: #BA68C8;"
-                @onclick="@(() => OnApplyHighlight.InvokeAsync((HighlightColor.Purple, AnnotationType.Highlight)))"
-                title="Highlight Purple"></button>
-
-        <div style="height: 16px; width: 1px; background: #383838; margin: 0 2px;"></div>
-
-        <!-- Underline -->
-        <button class="folio-subtle-btn" style="width: 26px; height: 26px; padding: 0;"
-                @onclick="@(() => OnApplyHighlight.InvokeAsync((HighlightColor.Blue, AnnotationType.Underline)))"
-                title="Underline Text">
-            <u><strong>U</strong></u>
-        </button>
-
-        <!-- Dismiss / Clear -->
-        <button class="folio-subtle-btn" style="width: 26px; height: 26px; padding: 0;"
-                @onclick="@(() => OnDismiss.InvokeAsync())"
-                title="Dismiss">
-            <Icon Svg="@Icons.Filled.Close" Small="true" />
-        </button>
+        @foreach (var (color, name) in Colors)
+        {
+            <button type="button" class="folio-color-swatch is-@name.ToLowerInvariant()" aria-label="@($"Highlight {name.ToLowerInvariant()}")" title="@($"Highlight {name.ToLowerInvariant()}")" @onclick="() => OnApplyHighlight.InvokeAsync((color, AnnotationType.Highlight))"></button>
+        }
+        <span class="folio-toolbar-divider" aria-hidden="true"></span>
+        <IconButton Small="true" Label="Underline" Icon="@Icons.Outlined.FormatUnderlined" OnClick="() => OnApplyHighlight.InvokeAsync((HighlightColor.Blue, AnnotationType.Underline))" />
+        <IconButton Small="true" Label="Close" Icon="@Icons.Filled.Close" OnClick="() => OnDismiss.InvokeAsync()" />
     </div>
 }
 
@@ -50,5 +21,7 @@
     [Parameter] public EventCallback OnDefine { get; set; }
     [Parameter] public EventCallback OnDismiss { get; set; }
 
+    private static readonly (HighlightColor Color, string Name)[] Colors =
+        [(HighlightColor.Yellow, "Yellow"), (HighlightColor.Green, "Green"), (HighlightColor.Blue, "Blue"), (HighlightColor.Pink, "Pink"), (HighlightColor.Purple, "Purple")];
     private string _positionStyle => FormattableString.Invariant($"left: {Math.Max(12, ClientX)}px; top: {Math.Max(70, ClientY)}px;");
 }

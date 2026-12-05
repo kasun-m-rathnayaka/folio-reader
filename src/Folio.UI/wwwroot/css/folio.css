@@ -1,0 +1,180 @@
+/* Folio base: fonts (OFL, self-hosted: fonts/OFL-*.txt), tokens, controls, menus, dialogs and notifications. */
+@font-face { font-family:'Instrument Serif'; font-style:normal; font-weight:400; font-display:swap; src:url(../fonts/instrument-serif-latin-400-normal.woff2) format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Instrument Serif'; font-style:normal; font-weight:400; font-display:swap; src:url(../fonts/instrument-serif-latin-ext-400-normal.woff2) format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url(../fonts/inter-latin-400-normal.woff2) format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url(../fonts/inter-latin-ext-400-normal.woff2) format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url(../fonts/inter-latin-500-normal.woff2) format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url(../fonts/inter-latin-ext-500-normal.woff2) format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url(../fonts/inter-latin-600-normal.woff2) format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url(../fonts/inter-latin-ext-600-normal.woff2) format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:400; font-display:swap; src:url(../fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:500; font-display:swap; src:url(../fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root {
+  --folio-bg:#0B0B0C; --folio-surface:#151517; --folio-surface-raised:#1D1D20; --folio-surface-sunken:#101012; --folio-surface-hover:#26262A;
+  --folio-text:#EDEBE6; --folio-text-muted:#A29E96; --folio-on-primary:#0B0B0C;
+  --folio-hairline:rgba(237,235,230,0.14); --folio-border-control:#737069;
+  --folio-accent-default:#D9B98C; --folio-accent:var(--folio-accent-default); --folio-selected:rgba(237,235,230,0.09);
+  --folio-danger:#FF9C94; --folio-on-danger:#290A0A; --folio-success:#8FCBB2;
+  --folio-focus:var(--folio-accent);
+  --folio-shadow:0 10px 32px rgba(0,0,0,.4);
+  --folio-font-display:'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --folio-font-ui:'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --folio-font-mono:'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --folio-radius:8px; --folio-font-scale:1;
+  color-scheme:dark;
+}
+:root[data-theme="light"], [data-theme="light"] {
+  --folio-bg:#F3F0E8; --folio-surface:#FBF9F4; --folio-surface-raised:#ECE8DE; --folio-surface-sunken:#EEEAE1; --folio-surface-hover:#E4DFD3;
+  --folio-text:#1A1917; --folio-text-muted:#5E5A53; --folio-on-primary:#FBF9F4;
+  --folio-hairline:rgba(26,25,23,0.14); --folio-border-control:#837E75;
+  --folio-accent-default:#7A4E22; --folio-selected:rgba(26,25,23,0.07);
+  --folio-danger:#A3242F; --folio-on-danger:#FFFFFF; --folio-success:#2F6B53;
+  --folio-shadow:0 10px 32px rgba(40,30,10,.16);
+  color-scheme:light;
+}
+
+/* ---- base ------------------------------------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing:border-box; }
+html, body, #app { width:100%; height:100%; margin:0; overflow:hidden; }
+body { background:var(--folio-bg); color:var(--folio-text); font-family:var(--folio-font-ui); font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+button, input, select, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; }
+button:disabled { cursor:default; }
+a { color:inherit; }
+h1 { font-size:28px; font-weight:600; letter-spacing:-.02em; margin:0 0 8px; line-height:1.2; }
+h2 { font-size:16px; font-weight:600; margin:0; }
+h3 { font-size:14px; font-weight:600; margin:0; }
+p { margin:0 0 12px; line-height:1.55; }
+::selection { background:color-mix(in srgb, var(--folio-accent) 40%, transparent); }
+:focus-visible { outline:2px solid var(--folio-focus); outline-offset:2px; }
+[tabindex="-1"]:focus { outline:none; }
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-thumb { background:var(--folio-border-control); border-radius:10px; border:3px solid var(--folio-bg); }
+::-webkit-scrollbar-track { background:transparent; }
+.folio-display { font-family:var(--folio-font-display); font-weight:400; letter-spacing:-.01em; line-height:1.05; }
+h1.folio-display { font-size:clamp(32px, 3.6vw, 44px); margin:0 0 6px; }
+.folio-eyebrow { font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--folio-text-muted); margin:0 0 6px; }
+.folio-muted { color:var(--folio-text-muted); }
+.folio-error-text { color:var(--folio-danger); }
+kbd { font-family:var(--folio-font-mono); font-size:11px; line-height:1.4; white-space:nowrap; padding:1px 5px; border:1px solid var(--folio-hairline); border-radius:4px; color:var(--folio-text-muted); background:transparent; }
+.folio-skip-link { position:absolute; left:12px; top:-60px; z-index:2000; padding:8px 12px; background:var(--folio-surface); color:var(--folio-text); border:1px solid var(--folio-border-control); border-radius:var(--folio-radius); }
+.folio-skip-link:focus { top:12px; }
+.folio-icon { display:inline-block; width:20px; height:20px; flex-shrink:0; vertical-align:middle; }
+.folio-icon.is-small { width:18px; height:18px; }
+
+/* ---- buttons: one filled primary per screen, outlined secondary, danger, ghost ----------------------------------- */
+.folio-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:8px 16px; border:1px solid var(--folio-border-control); border-radius:var(--folio-radius); background:transparent; color:var(--folio-text); font-size:14px; font-weight:500; line-height:1.2; white-space:nowrap; text-decoration:none; transition:background-color 120ms, border-color 120ms, filter 120ms; }
+.folio-btn:hover:not(:disabled) { background:var(--folio-surface-hover); }
+.folio-btn.is-primary { background:var(--folio-text); border-color:var(--folio-text); color:var(--folio-on-primary); font-weight:600; }
+.folio-btn.is-primary:hover:not(:disabled) { background:var(--folio-text); filter:brightness(.88); }
+.folio-btn.is-danger { background:var(--folio-danger); border-color:var(--folio-danger); color:var(--folio-on-danger); font-weight:600; }
+.folio-btn.is-danger:hover:not(:disabled) { background:var(--folio-danger); filter:brightness(.92); }
+.folio-btn.is-ghost { border-color:transparent; color:var(--folio-text-muted); }
+.folio-btn.is-ghost:hover:not(:disabled) { color:var(--folio-text); }
+.folio-btn.is-danger-text, .folio-icon-button.is-danger-text { color:var(--folio-danger); }
+.folio-btn.is-small { min-height:32px; padding:5px 12px; font-size:13px; gap:6px; }
+.folio-btn:disabled { opacity:.5; }
+.folio-btn kbd { margin-left:2px; }
+.folio-btn.is-primary kbd { color:inherit; border-color:color-mix(in srgb, var(--folio-on-primary) 35%, transparent); }
+.folio-icon-button { display:inline-grid; place-items:center; width:36px; height:36px; flex-shrink:0; padding:0; border:1px solid transparent; border-radius:var(--folio-radius); background:transparent; color:var(--folio-text-muted); transition:background-color 120ms, color 120ms; }
+.folio-icon-button.is-small { width:32px; height:32px; }
+.folio-icon-button:hover:not(:disabled) { background:var(--folio-surface-hover); color:var(--folio-text); }
+.folio-icon-button.active { background:var(--folio-selected); color:var(--folio-text); border-color:var(--folio-border-control); }
+.folio-icon-button:disabled { opacity:.4; }
+
+/* ---- form controls ----------------------------------------------------------------------------------------------- */
+.folio-input-field, select { min-height:38px; padding:8px 10px; border:1px solid var(--folio-border-control); border-radius:var(--folio-radius); background:var(--folio-surface-sunken); color:var(--folio-text); }
+select { padding:6px 8px; min-height:34px; }
+.folio-input-field::placeholder { color:var(--folio-text-muted); opacity:1; }
+.folio-field-label { display:block; margin:16px 0 6px; font-size:13px; font-weight:600; }
+input[type="checkbox"], input[type="radio"] { accent-color:var(--folio-accent); width:16px; height:16px; }
+.folio-switch { display:inline-flex; align-items:center; gap:12px; min-height:40px; cursor:pointer; }
+.folio-switch input { position:absolute; opacity:0; width:1px; height:1px; }
+.folio-switch-track { position:relative; width:40px; height:22px; flex-shrink:0; border-radius:11px; border:1px solid var(--folio-border-control); background:var(--folio-surface-sunken); transition:background-color 120ms; }
+.folio-switch-track::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--folio-text-muted); transition:transform 120ms; }
+.folio-switch input:checked + .folio-switch-track { background:var(--folio-text); border-color:var(--folio-text); }
+.folio-switch input:checked + .folio-switch-track::after { transform:translateX(18px); background:var(--folio-on-primary); }
+.folio-switch input:focus-visible + .folio-switch-track { outline:2px solid var(--folio-focus); outline-offset:2px; }
+.folio-segmented { display:flex; gap:2px; padding:2px; border:1px solid var(--folio-border-control); border-radius:var(--folio-radius); }
+.folio-segmented .folio-icon-button { border-radius:6px; border-color:transparent; }
+.folio-inline-actions { display:flex; flex-wrap:wrap; gap:8px; }
+
+/* ---- progress ------------------------------------------------------------------------------------------------------ */
+.folio-progress { position:relative; height:4px; margin:10px 0; border-radius:4px; overflow:hidden; background:var(--folio-hairline); }
+.folio-progress > span { position:absolute; inset:0 auto 0 0; background:var(--folio-accent); transition:width .2s linear; }
+.folio-progress.is-indeterminate > span { width:30%; animation:folio-progress 1.2s ease-in-out infinite; }
+@keyframes folio-progress { from { left:-30%; } to { left:100%; } }
+.folio-progress-track { height:3px; border-radius:3px; overflow:hidden; background:var(--folio-hairline); margin-top:8px; }
+.folio-progress-track span { display:block; height:100%; background:var(--folio-accent); }
+.folio-spinner { display:inline-block; width:22px; height:22px; border:2px solid var(--folio-hairline); border-top-color:var(--folio-text); border-radius:50%; animation:folio-spin .8s linear infinite; }
+@keyframes folio-spin { to { transform:rotate(360deg); } }
+
+/* ---- menus (popover) ----------------------------------------------------------------------------------------------- */
+.folio-menu { position:fixed; inset:auto; margin:0; width:260px; max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:auto; padding:6px; border:1px solid var(--folio-border-control); border-radius:10px; background:var(--folio-surface); color:var(--folio-text); box-shadow:var(--folio-shadow); }
+.folio-menu-item { display:flex; align-items:center; gap:10px; width:100%; min-height:38px; padding:8px 10px; border:0; border-radius:6px; background:transparent; font-size:14px; line-height:1.35; text-align:left; }
+.folio-menu-item-icon { display:inline-flex; width:18px; flex-shrink:0; color:var(--folio-text-muted); }
+.folio-menu-item-text { min-width:0; overflow-wrap:anywhere; }
+.folio-menu-item:hover:not(:disabled), .folio-menu-item:focus-visible { background:var(--folio-surface-hover); }
+.folio-menu-item:focus-visible { outline:2px solid var(--folio-focus); outline-offset:-2px; }
+.folio-menu-item:disabled { color:var(--folio-text-muted); }
+.folio-menu-item.is-selected { background:var(--folio-selected); font-weight:600; }
+.folio-menu-item.is-selected .folio-menu-item-icon { color:var(--folio-text); }
+.folio-menu-item.is-danger, .folio-menu-item.is-danger .folio-menu-item-icon { color:var(--folio-danger); }
+.folio-menu-divider { margin:6px 4px; border:0; border-top:1px solid var(--folio-hairline); }
+
+/* ---- dialogs (native <dialog>) ------------------------------------------------------------------------------------- */
+.folio-dialog-frame { padding:0; border:1px solid var(--folio-border-control); border-radius:12px; background:var(--folio-surface); color:var(--folio-text); box-shadow:0 30px 80px rgba(0,0,0,.45); width:min(440px, calc(100vw - 32px)); max-height:calc(100vh - 48px); overflow:hidden; }
+.folio-dialog-frame.width-medium { width:min(600px, calc(100vw - 32px)); }
+.folio-dialog-frame.width-large { width:min(900px, calc(100vw - 32px)); }
+.folio-dialog-frame::backdrop { background:rgba(5,5,6,.6); }
+.folio-dialog-surface { display:flex; flex-direction:column; max-height:calc(100vh - 50px); }
+.folio-dialog { display:flex; flex-direction:column; min-height:0; }
+.folio-dialog-title { padding:22px 24px 0; }
+.folio-dialog-title h2 { font-size:20px; }
+.folio-dialog-content { padding:12px 24px 8px; overflow-y:auto; min-height:0; }
+.folio-dialog-content > p:first-child { color:var(--folio-text-muted); }
+.folio-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:16px 24px 22px; }
+.folio-shelf-dialog input:not([type="checkbox"]) { width:100%; }
+.folio-shelf-dialog .folio-error-text { min-height:18px; margin:8px 0 0; font-size:13px; }
+.folio-confirm-dialog .folio-dialog-actions { border-top:1px solid var(--folio-hairline); margin-top:8px; }
+.folio-confirm-heading { display:flex; align-items:center; gap:12px; }
+.folio-confirm-heading h2 { line-height:1.4; }
+.folio-confirm-icon { display:grid; place-items:center; flex-shrink:0; width:40px; height:40px; border-radius:10px; color:var(--folio-danger); background:var(--folio-surface-raised); }
+.folio-confirm-icon.is-neutral { color:var(--folio-text); }
+.folio-confirm-subject { margin:4px 0 16px; padding:12px 14px; border:1px solid var(--folio-hairline); border-radius:var(--folio-radius); background:var(--folio-surface-sunken); font-weight:600; overflow-wrap:anywhere; }
+.folio-confirm-message { margin:0 0 10px; }
+.folio-confirm-detail { font-size:13px; color:var(--folio-text-muted); margin:0 0 12px; }
+.folio-book-shelf-options { max-height:min(220px, 25vh); overflow-y:auto; border:1px solid var(--folio-hairline); border-radius:var(--folio-radius); padding:4px; overscroll-behavior:contain; }
+.folio-book-shelf-option { display:flex; align-items:center; gap:12px; min-height:40px; padding:8px 10px; border-radius:6px; cursor:pointer; }
+.folio-book-shelf-option:hover { background:var(--folio-surface-hover); }
+.folio-book-shelf-option span { min-width:0; overflow-wrap:anywhere; }
+.folio-manage-shelves { max-height:55vh; overflow:auto; }
+.folio-manage-shelf { display:flex; gap:6px; align-items:center; padding:6px 0; }
+.folio-manage-shelf input { min-width:0; flex:1; }
+.folio-command-search { display:flex; align-items:center; gap:8px; margin-bottom:12px; color:var(--folio-text-muted); }
+.folio-command-list { list-style:none; margin:0; padding:0; max-height:300px; overflow-y:auto; }
+.folio-command { display:flex; align-items:center; gap:10px; min-height:40px; padding:8px 10px; border-radius:6px; cursor:pointer; }
+.folio-command span { flex:1; }
+.folio-command:hover, .folio-command.is-selected { background:var(--folio-surface-hover); }
+
+/* ---- notifications ------------------------------------------------------------------------------------------------- */
+.folio-notification-center { position:fixed; bottom:20px; right:20px; width:min(380px, calc(100vw - 32px)); max-height:calc(100vh - 40px); overflow:auto; display:flex; flex-direction:column; gap:10px; z-index:1200; pointer-events:none; padding:4px; }
+.folio-notification-card { flex-shrink:0; border:1px solid var(--folio-border-control); background:var(--folio-surface); border-radius:10px; padding:14px 14px 14px 16px; box-shadow:var(--folio-shadow); pointer-events:auto; overflow-wrap:anywhere; }
+.folio-notification-heading { display:flex; align-items:center; gap:10px; }
+.folio-notification-heading strong { flex:1; font-size:14px; }
+.folio-notification-card p { margin:6px 0 0; font-size:13px; color:var(--folio-text-muted); }
+.folio-notification-card.severity-error { border-color:var(--folio-danger); }
+.folio-notification-card.severity-error .folio-notification-heading > svg { color:var(--folio-danger); }
+.folio-notification-card.severity-success .folio-notification-heading > svg { color:var(--folio-success); }
+.folio-notification-clear { align-self:flex-end; pointer-events:auto; background:var(--folio-surface); }
+.folio-import-panel { max-height:330px; overflow:auto; }
+.folio-import-result { display:flex; flex-direction:column; gap:2px; padding:8px 0; border-bottom:1px solid var(--folio-hairline); font-size:13px; }
+.folio-import-result:last-child { border-bottom:0; }
+.folio-import-result small { color:var(--folio-text-muted); font-size:12px; }
+.folio-import-result small.folio-error-text { color:var(--folio-danger); }
+.folio-drop-active::after { content:'Drop PDFs or folders to add them'; position:fixed; inset:16px; z-index:2000; display:grid; place-items:center; color:var(--folio-text); background:var(--folio-surface); opacity:.96; border:2px dashed var(--folio-accent); border-radius:16px; font-size:24px; pointer-events:none; }
+
+/* ---- motion levels (SET-1): Reduced keeps fades but nothing moves; Off removes all animation ----------------------- */
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+:root[data-motion="off"]::view-transition-group(*), :root[data-motion="off"]::view-transition-old(*), :root[data-motion="off"]::view-transition-new(*) { animation:none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:150ms; }

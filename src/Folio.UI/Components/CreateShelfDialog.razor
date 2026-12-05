@@ -12,8 +12,8 @@
         </form>
     </DialogContent>
     <DialogActions>
-        <button class="folio-subtle-btn" @onclick="Cancel">Cancel</button>
-        <button class="folio-primary-btn" type="submit" form="folio-create-shelf" disabled="@(_saving || string.IsNullOrWhiteSpace(_name))">@(_saving ? "Creating…" : "Create shelf")</button>
+        <button class="folio-btn is-secondary" @onclick="Cancel">Cancel</button>
+        <button class="folio-btn is-primary" type="submit" form="folio-create-shelf" disabled="@(_saving || string.IsNullOrWhiteSpace(_name))">@(_saving ? "Creating…" : "Create shelf")</button>
     </DialogActions>
 </FolioDialog>
 @code {

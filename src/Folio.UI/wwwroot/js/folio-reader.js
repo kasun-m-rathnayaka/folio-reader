@@ -266,7 +266,9 @@ class FolioReaderEngine {
         this.currentPageIndex = resolvePageIndex(index, this.pages.length);
         if (this.layoutMode === 'single') this.updateLayoutDisplay();
         const page = this.pages[this.currentPageIndex];
-        this.container.scrollTop = page.container.offsetTop + page.container.offsetHeight * Math.max(0, Math.min(1, offset));
+        // At the top of a page, leave a little of the gap above it showing so the page edge does not touch the toolbar.
+        const within = page.container.offsetHeight * Math.max(0, Math.min(1, offset));
+        this.container.scrollTop = page.container.offsetTop + (within > 0 ? within : -16);
         if (schedule) this.scheduleVirtualization(); if (report) this.emitPosition();
     }
     refreshLayout() {

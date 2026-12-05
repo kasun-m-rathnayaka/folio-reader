@@ -14,7 +14,7 @@
 @if (_missing)
 {
     <div class="folio-empty-state" role="alert"><h1 class="folio-display">This book is not in your library</h1><p>It may have been moved to Trash or deleted.</p>
-        <BracketButton Label="BACK TO LIBRARY" Plus="false" OnClick="() => Navigator.Go(FolioRoutes.Home)" /></div>
+        <FolioButton Label="Back to library" Icon="@Icons.Filled.ArrowBack" Variant="FolioButton.ButtonVariant.Primary" OnClick="() => Navigator.Go(FolioRoutes.Home)" /></div>
 }
 else if (_book != null)
 {
@@ -23,7 +23,7 @@ else if (_book != null)
             <button class="folio-details-cover" aria-label="@($"Open {_book.Title}")" @onclick="Read"><BookCover Book="_book" Height="380" Interactive="false" /></button>
         </div>
         <div class="folio-details-panel">
-            <div class="folio-eyebrow">[ BOOK DETAILS ]</div>
+            <FolioButton Label="Back to library" Icon="@Icons.Filled.ArrowBack" Variant="FolioButton.ButtonVariant.Ghost" Small="true" Hint="Esc" Class="folio-details-back" OnClick="Back" />
             <h1 id="folio-details-title" class="folio-display" tabindex="-1">@_book.Title</h1>
             <p class="folio-details-author">@(string.IsNullOrWhiteSpace(_book.Author) ? "Unknown author" : $"by {_book.Author}")</p>
             <dl class="folio-details-meta">
@@ -36,9 +36,9 @@ else if (_book != null)
                 <div><dt>Bookmarks</dt><dd>@_bookmarks</dd></div>
             </dl>
             <div class="folio-details-actions">
-                <BracketButton Label="READ" Hint="Enter" AriaLabel="@($"Read {_book.Title}")" OnClick="Read" />
-                <BracketButton Label="EDIT" Plus="false" OnClick="Edit" />
-                <Menu Label="Move to shelf" Text="MOVE TO SHELF" ButtonClass="folio-bracket">
+                <FolioButton Label="@(_book.LastReadAt == null ? "Start reading" : "Continue reading")" Icon="@Icons.Outlined.AutoStories" Variant="FolioButton.ButtonVariant.Primary" Hint="Enter" AriaLabel="@($"Read {_book.Title}")" OnClick="Read" />
+                <FolioButton Label="Edit details" Icon="@Icons.Outlined.Edit" OnClick="Edit" />
+                <Menu Label="Shelves" Tooltip="Add to or remove from shelves" Text="Shelves" Icon="@Icons.Outlined.Folder" ButtonClass="folio-btn is-secondary">
                     @if (Layout?.Shelves is not { Count: > 0 } shelves) { <MenuItem Disabled="true">Create a shelf first</MenuItem> }
                     else
                     {
@@ -49,9 +49,8 @@ else if (_book != null)
                         }
                     }
                 </Menu>
-                <BracketButton Label="MOVE TO TRASH" Plus="false" Class="is-danger" OnClick="Trash" />
+                <FolioButton Label="Move to trash" Icon="@Icons.Outlined.Delete" Variant="FolioButton.ButtonVariant.Ghost" Class="is-danger-text" OnClick="Trash" />
             </div>
-            <BracketButton Label="BACK TO SHELF" Plus="false" Hint="Esc" Class="folio-details-back" OnClick="Back" />
         </div>
     </section>
 }

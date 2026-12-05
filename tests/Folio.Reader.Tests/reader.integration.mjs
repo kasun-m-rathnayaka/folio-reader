@@ -19,7 +19,7 @@ const server = createServer(async (request, response) => {
     }
     if (url.pathname === '/') {
       response.setHeader('Content-Type','text/html');
-      response.end(`<!doctype html><html><head><link rel="stylesheet" href="/lib/pdfjs/pdf_viewer.css"><link rel="stylesheet" href="/css/m3-tokens.css"><link rel="stylesheet" href="/css/folio-reader.css"></head><body><div class="folio-reader"><div class="folio-reader-workspace"><div class="folio-reader-viewport"><div id="reader"></div></div></div></div><script>window.events=[];window.helper={invokeMethodAsync:async(method,data)=>{window.events.push({method,data});}};</script><script type="module" src="/js/folio-reader.js"></script></body></html>`);
+      response.end(`<!doctype html><html><head><link rel="stylesheet" href="/lib/pdfjs/text_layer.css"><link rel="stylesheet" href="/css/folio.css"><link rel="stylesheet" href="/css/folio-reader.css"></head><body><div class="folio-reader"><div class="folio-reader-workspace"><div class="folio-reader-viewport"><div id="reader"></div></div></div></div><script>window.events=[];window.helper={invokeMethodAsync:async(method,data)=>{window.events.push({method,data});}};</script><script type="module" src="/js/folio-reader.js"></script></body></html>`);
       return;
     }
     const base = url.pathname.startsWith('/fixtures/') ? resolve(root,'fixtures/pdf') : resolve(root,'src/Folio.UI/wwwroot');

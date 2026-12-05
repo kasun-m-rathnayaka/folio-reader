@@ -10,7 +10,7 @@
 else if (_missing)
 {
     <div class="folio-empty-state" role="alert"><h1 class="folio-display">This book is not in your library</h1>
-        <BracketButton Label="BACK TO LIBRARY" Plus="false" OnClick="() => Navigator.Go(FolioRoutes.Home)" /></div>
+        <FolioButton Label="Back to library" Icon="@Icons.Filled.ArrowBack" Variant="FolioButton.ButtonVariant.Primary" OnClick="() => Navigator.Go(FolioRoutes.Home)" /></div>
 }
 
 @code {

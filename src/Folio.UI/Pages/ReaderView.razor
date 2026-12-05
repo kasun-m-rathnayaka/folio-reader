@@ -39,7 +39,7 @@
                     {
                         <Icon Svg="@Icons.Outlined.Description" /><h2>@(_passwordRequired ? "This PDF is password protected" : "We couldn’t open this book")</h2><p>@_error</p>
                         @if (_passwordRequired) { <input class="folio-input-field" type="password" aria-label="PDF password" placeholder="Password" @bind="_password" /> }
-                        <div class="folio-inline-actions"><button class="folio-primary-btn" @onclick="Retry">@(_passwordRequired ? "Unlock PDF" : "Try again")</button><button class="folio-subtle-btn" @onclick="Locate">Locate PDF</button><button class="folio-subtle-btn" @onclick="Back">Back to library</button></div>
+                        <div class="folio-inline-actions"><button class="folio-btn is-primary" @onclick="Retry">@(_passwordRequired ? "Unlock PDF" : "Try again")</button><button class="folio-btn is-secondary" @onclick="Locate">Locate PDF</button><button class="folio-btn is-secondary" @onclick="Back">Back to library</button></div>
                     }
                     else { <Spinner Label="Opening your book" /><p>Opening your book…</p> }
                 </div>
@@ -48,7 +48,7 @@
     </div>
     <SelectionQuickBar IsVisible="@_selectionVisible" ClientX="@_selectionX" ClientY="@_selectionY" OnApplyHighlight="Highlight" OnDismiss="DismissSelection" />
     <footer class="folio-reader-status"><span>@(_loaded ? $"Page {_page + 1} of {_pages}" : "PDF reader")</span><div class="folio-reader-status-progress"><span style="width: @Progress%;"></span></div>
-        @if (_saveError) { <button class="folio-subtle-btn folio-error-text" @onclick="() => Persist(true)">Position not saved · Retry</button> }
+        @if (_saveError) { <button type="button" class="folio-btn is-secondary is-small folio-error-text" @onclick="() => Persist(true)">Position not saved · Retry</button> }
         else { <span class="folio-save-status">@(_loaded ? "Position saved automatically" : "Local PDF · Original preserved")</span> }
         <label class="folio-reader-light"><span>Page</span><select aria-label="Page lighting" @bind="_lighting" @bind:after="ApplyLighting"><option value="original">Original</option><option value="warm">Warm light</option></select></label>
     </footer>

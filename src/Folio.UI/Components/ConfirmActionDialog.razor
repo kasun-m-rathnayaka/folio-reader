@@ -8,8 +8,8 @@
         @if (!string.IsNullOrWhiteSpace(Detail)) { <p class="folio-confirm-detail">@Detail</p> }
     </DialogContent>
     <DialogActions>
-        <button @ref="_cancel" type="button" class="folio-subtle-btn" @onclick="() => Dialog.Cancel()">Cancel</button>
-        <button type="button" class="@(Danger ? "folio-danger-btn" : "folio-primary-btn")" @onclick="() => Dialog.Close(DialogResult.Ok(true))">@ConfirmText</button>
+        <button @ref="_cancel" type="button" class="folio-btn is-secondary" @onclick="() => Dialog.Cancel()">Cancel</button>
+        <button type="button" class="folio-btn @(Danger ? "is-danger" : "is-primary")" @onclick="() => Dialog.Close(DialogResult.Ok(true))">@ConfirmText</button>
     </DialogActions>
 </FolioDialog>
 @code {

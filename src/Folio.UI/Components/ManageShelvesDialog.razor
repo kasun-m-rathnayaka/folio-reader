@@ -10,17 +10,17 @@
                 var shelf = _shelves[i]; var index = i;
                 <div class="folio-manage-shelf" @key="shelf.Id">
                     <input class="folio-input-field" aria-label="@($"Name for {shelf.Name}")" maxlength="100" @bind="shelf.Name" @bind:event="oninput" disabled="@_busy" />
-                    <button class="folio-subtle-btn" disabled="@_busy" @onclick="() => Rename(shelf)">Save</button>
-                    <button class="folio-icon-button" title="Move up" aria-label="Move shelf up" disabled="@(_busy || index == 0)" @onclick="() => Move(shelf, -1)"><Icon Svg="@Icons.Filled.KeyboardArrowUp" /></button>
-                    <button class="folio-icon-button" title="Move down" aria-label="Move shelf down" disabled="@(_busy || index == _shelves.Count - 1)" @onclick="() => Move(shelf, 1)"><Icon Svg="@Icons.Filled.KeyboardArrowDown" /></button>
-                    <button class="folio-icon-button" title="Delete shelf" aria-label="Delete shelf" disabled="@_busy" @onclick="() => Delete(shelf)"><Icon Svg="@Icons.Outlined.Delete" /></button>
+                    <button type="button" class="folio-btn is-secondary is-small" disabled="@_busy" @onclick="() => Rename(shelf)">Rename</button>
+                    <IconButton Label="@($"Move {shelf.Name} up")" Tooltip="Move up" Icon="@Icons.Filled.KeyboardArrowUp" Disabled="@(_busy || index == 0)" OnClick="() => Move(shelf, -1)" />
+                    <IconButton Label="@($"Move {shelf.Name} down")" Tooltip="Move down" Icon="@Icons.Filled.KeyboardArrowDown" Disabled="@(_busy || index == _shelves.Count - 1)" OnClick="() => Move(shelf, 1)" />
+                    <IconButton Label="@($"Delete {shelf.Name}")" Tooltip="Delete shelf" Icon="@Icons.Outlined.Delete" Class="is-danger-text" Disabled="@_busy" OnClick="() => Delete(shelf)" />
                 </div>
             }
         </div>
         @if (_shelves.Count == 0) { <p class="folio-muted">No shelves yet. Create one from the sidebar.</p> }
         <p class="folio-error-text" role="alert">@_error</p>
     </DialogContent>
-    <DialogActions><button class="folio-primary-btn" disabled="@_busy" @onclick="() => Dialog.Close(DialogResult.Ok(true))">Done</button></DialogActions>
+    <DialogActions><button class="folio-btn is-primary" disabled="@_busy" @onclick="() => Dialog.Close(DialogResult.Ok(true))">Done</button></DialogActions>
 </FolioDialog>
 @code {
     [CascadingParameter] private DialogReference Dialog { get; set; } = default!;

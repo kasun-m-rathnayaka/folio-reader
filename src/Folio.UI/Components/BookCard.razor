@@ -16,13 +16,13 @@
         {
             <MenuItem Icon="@Icons.Outlined.AutoStories" OnClick="() => OnOpen.InvokeAsync(Book)">Read book</MenuItem>
             <MenuItem Icon="@Icons.Outlined.Info" OnClick="() => OnDetails.InvokeAsync(Book)">View details</MenuItem>
-            <MenuItem Icon="@Icons.Outlined.Edit" OnClick="() => OnEdit.InvokeAsync(Book)">Edit details &amp; shelves</MenuItem>
+            <MenuItem Icon="@Icons.Outlined.Edit" OnClick="() => OnEdit.InvokeAsync(Book)">Edit details and shelves</MenuItem>
             <MenuDivider />
             <MenuItem Icon="@Icons.Outlined.BookmarkBorder" Selected="@(Book.Status == ReadingStatus.WantToRead)" OnClick="() => OnStatusChanged.InvokeAsync((Book, ReadingStatus.WantToRead))">Want to read</MenuItem>
             <MenuItem Icon="@Icons.Outlined.AutoStories" Selected="@(Book.Status == ReadingStatus.Reading)" OnClick="() => OnStatusChanged.InvokeAsync((Book, ReadingStatus.Reading))">Reading</MenuItem>
             <MenuItem Icon="@Icons.Outlined.CheckCircle" Selected="@(Book.Status == ReadingStatus.Finished)" OnClick="() => OnStatusChanged.InvokeAsync((Book, ReadingStatus.Finished))">Finished</MenuItem>
             <MenuDivider />
-            <MenuItem Danger="true" Icon="@Icons.Outlined.Delete" OnClick="() => OnRemove.InvokeAsync(Book)">Move to Trash</MenuItem>
+            <MenuItem Danger="true" Icon="@Icons.Outlined.Delete" OnClick="() => OnRemove.InvokeAsync(Book)">Move to trash</MenuItem>
         }
     </Menu></div>
 </article>

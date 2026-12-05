@@ -1,14 +1,16 @@
 @using Folio.Application.Annotations.DTOs
 @using Folio.Application.Reading.DTOs
 @using Microsoft.AspNetCore.Components.Web.Virtualization
+@inject IJSRuntime JS
 <aside class="folio-reader-sidebar">
-    <div class="folio-section-heading"><h2>Navigate your book</h2><button class="folio-icon-button" aria-label="Close navigation panel" @onclick="OnClose"><Icon Svg="@Icons.Filled.Close" Small="true" /></button></div>
-    <div class="folio-reader-tabs">
-        <button class="@(_tab == "contents" ? "active" : "")" @onclick='() => _tab = "contents"'>Contents</button>
-        <button class="@(_tab == "pages" ? "active" : "")" @onclick='() => _tab = "pages"'>Pages</button>
-        <button class="@(_tab == "bookmarks" ? "active" : "")" @onclick='() => _tab = "bookmarks"'>Bookmarks</button>
+    <div class="folio-section-heading"><h2>Navigate this book</h2><IconButton Small="true" Label="Close panel" Icon="@Icons.Filled.Close" OnClick="OnClose" /></div>
+    <div class="folio-reader-tabs" role="tablist" aria-label="Navigation">
+        @foreach (var (id, label) in Tabs)
+        {
+            <button type="button" role="tab" id="@($"folio-tab-{id}")" aria-controls="folio-reader-tabpanel" aria-selected="@(_tab == id ? "true" : "false")" tabindex="@(_tab == id ? 0 : -1)" class="@(_tab == id ? "active" : "")" @onclick="() => _tab = id" @onkeydown="e => TabKey(e, id)">@label</button>
+        }
     </div>
-    <div class="folio-reader-sidebar-body">
+    <div id="folio-reader-tabpanel" class="folio-reader-sidebar-body" role="tabpanel" aria-labelledby="@($"folio-tab-{_tab}")">
         @if (_tab == "contents")
         {
             @if (Outline.Count == 0) { <p class="folio-muted folio-sidebar-note">This PDF has no table of contents. Use Pages or add a bookmark to find your place.</p> }
@@ -20,11 +22,11 @@
         }
         else
         {
-            <label class="folio-muted">Bookmark this page</label><div class="folio-bookmark-form"><input class="folio-input-field" aria-label="Bookmark label" placeholder="Add a label…" @bind="_label" maxlength="200" /><button class="folio-icon-button" aria-label="Add named bookmark" @onclick="Add"><Icon Svg="@Icons.Filled.Add" Small="true" /></button></div>
+            <label class="folio-field-label" for="folio-bookmark-label">Bookmark this page</label><div class="folio-bookmark-form"><input id="folio-bookmark-label" class="folio-input-field" placeholder="Label, e.g. Chapter 3 notes" @bind="_label" maxlength="200" /><IconButton Label="Add bookmark" Icon="@Icons.Filled.Add" OnClick="Add" /></div>
             @if (Bookmarks.Count == 0) { <p class="folio-muted">Use the bookmark button or save a label above.</p> }
             @foreach (var bookmark in Bookmarks.OrderBy(b => b.PageIndex))
             {
-                <div class="folio-bookmark-row"><button class="folio-bookmark-jump" @onclick="() => OnSelectPage.InvokeAsync(bookmark.PageIndex)"><strong>@(bookmark.Label ?? "Bookmarked page")</strong><span>Page @(bookmark.PageIndex + 1)</span></button><button class="folio-icon-button" aria-label="Remove bookmark" @onclick="() => OnDeleteBookmark.InvokeAsync(bookmark.Id)"><Icon Svg="@Icons.Outlined.Close" Small="true" /></button></div>
+                <div class="folio-bookmark-row"><button class="folio-bookmark-jump" @onclick="() => OnSelectPage.InvokeAsync(bookmark.PageIndex)"><strong>@(bookmark.Label ?? "Bookmarked page")</strong><span>Page @(bookmark.PageIndex + 1)</span></button><IconButton Small="true" Label="@($"Remove bookmark on page {bookmark.PageIndex + 1}")" Tooltip="Remove bookmark" Icon="@Icons.Outlined.Close" OnClick="() => OnDeleteBookmark.InvokeAsync(bookmark.Id)" /></div>
             }
         }
     </div>
@@ -41,5 +43,15 @@
     private string _tab = "contents", _label = "";
     private ICollection<int> _pageNumbers = [];
     protected override void OnParametersSet() { if (_pageNumbers.Count != TotalPages) _pageNumbers = Enumerable.Range(0, Math.Max(0, TotalPages)).ToList(); }
+    private static readonly (string Id, string Label)[] Tabs = [("contents", "Contents"), ("pages", "Pages"), ("bookmarks", "Bookmarks")];
+    // Arrow keys move between tabs (WAI-ARIA tabs pattern); the newly selected tab takes focus.
+    private async Task TabKey(KeyboardEventArgs e, string id)
+    {
+        var index = Array.FindIndex(Tabs, t => t.Id == id);
+        var next = e.Key switch { "ArrowRight" => (index + 1) % Tabs.Length, "ArrowLeft" => (index + Tabs.Length - 1) % Tabs.Length, "Home" => 0, "End" => Tabs.Length - 1, _ => -1 };
+        if (next < 0) return;
+        _tab = Tabs[next].Id;
+        await JS.InvokeVoidAsync("folioShell.focusElement", $"folio-tab-{_tab}");
+    }
     private async Task Add() { if (string.IsNullOrWhiteSpace(_label)) return; await OnAddBookmark.InvokeAsync(_label.Trim()); _label = ""; }
 }

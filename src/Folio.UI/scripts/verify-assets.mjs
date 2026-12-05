@@ -18,7 +18,7 @@ for (const name of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
 console.log(`Verified PDF.js ${version}: renderer and worker use the same version.`);
 
 // 2. Every font the stylesheets reference is present.
-const css = await readFile(resolve(root, 'wwwroot/css/m3-tokens.css'), 'utf8');
+const css = await readFile(resolve(root, 'wwwroot/css/folio.css'), 'utf8');
 const fonts = [...css.matchAll(/url\(\.\.\/fonts\/([^)]+)\)/g)].map(m => m[1]);
 for (const font of fonts) if (!existsSync(resolve(root, 'wwwroot/fonts', font))) fail(`missing font ${font}`);
 for (const license of ['OFL-InstrumentSerif.txt', 'OFL-Inter.txt', 'OFL-JetBrainsMono.txt'])

@@ -5,13 +5,13 @@
         <div class="folio-hero-body">
             <div class="folio-hero-book" data-book-id="@book.Id" @onclick="() => OnOpen.InvokeAsync(book)"><BookCover Book="book" Height="260" /></div>
             <div class="folio-hero-copy">
-                <div class="folio-eyebrow">[ CONTINUE READING ]</div>
+                <p class="folio-eyebrow">Continue reading</p>
                 <h1 id="folio-hero-title" class="folio-display">@book.Title</h1>
                 <p class="folio-hero-author">@(string.IsNullOrWhiteSpace(book.Author) ? "Unknown author" : book.Author)</p>
-                <p class="folio-hero-progress"><span class="folio-mono">PAGE @((book.ReadingPosition?.PageIndex ?? 0) + 1) / @book.PageCount</span><span class="folio-progress-track"><span style="width:@BookGeometry.ProgressPercent(book)%"></span></span></p>
+                <p class="folio-hero-progress"><span>Page @((book.ReadingPosition?.PageIndex ?? 0) + 1) of @book.PageCount · @BookGeometry.ProgressPercent(book)%</span><span class="folio-progress-track"><span style="width:@BookGeometry.ProgressPercent(book)%"></span></span></p>
                 <div class="folio-hero-actions">
-                    <BracketButton Label="OPEN BOOK" Hint="Enter" AriaLabel="@($"Open {book.Title}")" OnClick="() => OnOpen.InvokeAsync(book)" />
-                    <BracketButton Label="VIEW DETAILS" Hint="D" AriaLabel="@($"View details of {book.Title}")" OnClick="() => OnDetails.InvokeAsync(book)" />
+                    <FolioButton Label="Continue reading" Icon="@Icons.Outlined.AutoStories" Variant="FolioButton.ButtonVariant.Primary" Hint="Enter" AriaLabel="@($"Continue reading {book.Title}")" OnClick="() => OnOpen.InvokeAsync(book)" />
+                    <FolioButton Label="Details" Icon="@Icons.Outlined.Info" Hint="D" AriaLabel="@($"Details of {book.Title}")" OnClick="() => OnDetails.InvokeAsync(book)" />
                 </div>
             </div>
         </div>

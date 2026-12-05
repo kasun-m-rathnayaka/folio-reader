@@ -5,7 +5,7 @@
     @ChildContent
     @if (Notifications.Items.Count > 1)
     {
-        <button class="folio-notification-clear" @onclick="Notifications.Clear">Dismiss notifications</button>
+        <FolioButton Small="true" Variant="FolioButton.ButtonVariant.Secondary" Class="folio-notification-clear" Label="Dismiss all" OnClick="Notifications.Clear" />
     }
     @foreach (var item in Notifications.Items.Reverse())
     {
@@ -13,7 +13,7 @@
             <div class="folio-notification-heading">
                 <Icon Svg="@Icon(item.Severity)" Small="true" />
                 <strong>@item.Title</strong>
-                <button class="folio-icon-button" aria-label="Dismiss notification" @onclick="() => Notifications.Dismiss(item.Id)"><Icon Svg="@Icons.Filled.Close" Small="true" /></button>
+                <IconButton Small="true" Label="Dismiss" Icon="@Icons.Filled.Close" OnClick="() => Notifications.Dismiss(item.Id)" />
             </div>
             <p>@item.Message</p>
         </section>

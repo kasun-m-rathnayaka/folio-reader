@@ -27,8 +27,8 @@
         </form>
     </DialogContent>
     <DialogActions>
-        <button class="folio-subtle-btn" @onclick="() => Dialog.Cancel()" disabled="@_saving">Cancel</button>
-        <button class="folio-primary-btn" type="submit" form="folio-edit-book" disabled="@(_saving || _loading || _loadFailed || string.IsNullOrWhiteSpace(_title))">@(_saving ? "Saving…" : "Save changes")</button>
+        <button class="folio-btn is-secondary" @onclick="() => Dialog.Cancel()" disabled="@_saving">Cancel</button>
+        <button class="folio-btn is-primary" type="submit" form="folio-edit-book" disabled="@(_saving || _loading || _loadFailed || string.IsNullOrWhiteSpace(_title))">@(_saving ? "Saving…" : "Save changes")</button>
     </DialogActions>
 </FolioDialog>
 @code {
