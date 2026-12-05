@@ -22,8 +22,14 @@ jobs:
       - name: Package
         shell: pwsh
         run: Compress-Archive -Path .artifacts/release/* -DestinationPath "Folio-${{ github.ref_name }}-win-x64.zip"
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          ./installer/build-installer.ps1 -Version $version -SourceDir .artifacts/release
+          Copy-Item ".artifacts/installer/Folio-$version-setup.exe" "Folio-${{ github.ref_name }}-setup.exe"
       - name: Create release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "Folio-${{ github.ref_name }}-win-x64.zip" --title "Folio ${{ github.ref_name }}" --generate-notes
+        run: gh release create "${{ github.ref_name }}" "Folio-${{ github.ref_name }}-setup.exe" "Folio-${{ github.ref_name }}-win-x64.zip" --title "Folio ${{ github.ref_name }}" --generate-notes

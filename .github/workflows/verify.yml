@@ -60,3 +60,6 @@ jobs:
           npm run test:reader
       - name: Publish release package
         run: dotnet publish src/Folio.Desktop -c Release --no-build --no-restore --self-contained false -o .artifacts/release
+      - name: Build installer
+        shell: pwsh
+        run: ./installer/build-installer.ps1 -Version 0.0.0-ci -SourceDir .artifacts/release
