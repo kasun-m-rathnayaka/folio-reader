@@ -22,6 +22,8 @@ docs/Folio-PDF-Reader-Spec.md (superseded where the decision log differs).
 - Shared projects target net10.0 only. Windows code lives in Folio.Platform.Windows or Folio.Desktop.
 - No 3D, WebGL or CSS 3D transforms; no web host. Motion is limited to the 150 ms library/reader crossfade and the hover
   lift, and both respect the Motion setting.
+- One typeface: Inter (no serif, no monospace). Use `var(--folio-font)`; do not add another `font-family`.
+- WebView2 zoom stays off (`IsZoomControlEnabled`/`IsPinchZoomEnabled`); the reader handles Ctrl+wheel itself.
 - No component libraries: use FolioButton, IconButton, Menu, DialogService/FolioDialog and the tokens in folio.css.
   Every icon-only button needs a Label (accessible name and tooltip). Sentence-case labels; one primary action per screen.
 - Never query SQLite or parse PDFs on the UI thread: go through OffUiThreadLibraryService, ScopedWork or Task.Run.

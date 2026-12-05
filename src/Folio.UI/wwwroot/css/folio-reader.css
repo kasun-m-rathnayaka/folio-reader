@@ -2,14 +2,17 @@
 .folio-reader { position:relative; display:flex; flex-direction:column; height:100%; width:100%; overflow:hidden; background:var(--folio-bg); }
 
 /* ---- toolbar ------------------------------------------------------------------------------------------------------- */
-.folio-reader-toolbar { z-index:30; display:flex; align-items:center; gap:6px; height:56px; flex-shrink:0; padding:0 12px; border-bottom:1px solid var(--folio-hairline); background:var(--folio-surface); }
-.folio-reader-title { flex:1; min-width:0; max-width:360px; padding:0 8px; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Three columns: the page navigator sits in the middle column, so it stays centred whatever the sides contain. */
+.folio-reader-toolbar { z-index:30; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; column-gap:12px; height:56px; flex-shrink:0; padding:0 12px; border-bottom:1px solid var(--folio-hairline); background:var(--folio-surface); }
+.folio-toolbar-start, .folio-toolbar-end { display:flex; align-items:center; gap:6px; min-width:0; }
+.folio-toolbar-start { justify-self:start; max-width:100%; }
+.folio-toolbar-end { justify-self:end; }
+.folio-reader-title { flex:0 1 auto; min-width:0; max-width:min(280px, 22vw); padding:0 8px; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .folio-reader-page-controls, .folio-reader-zoom { display:flex; align-items:center; gap:2px; }
-.folio-reader-page-controls { margin-left:auto; }
 .folio-page-indicator { min-height:36px; min-width:72px; padding:0 10px; border:1px solid var(--folio-border-control); border-radius:var(--folio-radius); background:var(--folio-surface-sunken); color:var(--folio-text); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .folio-page-indicator:hover { background:var(--folio-surface-hover); }
 .folio-page-indicator span { font-weight:400; color:var(--folio-text-muted); }
-.folio-reader-zoom { margin-left:12px; color:var(--folio-text-muted); font-size:13px; }
+.folio-reader-zoom { color:var(--folio-text-muted); font-size:13px; }
 .folio-reader-zoom > span { min-width:48px; text-align:center; font-variant-numeric:tabular-nums; }
 .folio-toolbar-divider { flex-shrink:0; width:1px; height:24px; margin:0 6px; background:var(--folio-hairline); }
 
@@ -115,9 +118,9 @@
 :root[data-motion="off"] .folio-zen-active .folio-reader-toolbar { transition:none; }
 
 @media (max-width:1000px) {
-  .folio-reader-toolbar { gap:2px; padding:0 8px; }
-  .folio-reader-title { max-width:200px; }
-  .folio-reader-zoom { margin-left:4px; }
+  .folio-reader-toolbar { column-gap:4px; padding:0 8px; }
+  .folio-toolbar-start, .folio-toolbar-end { gap:2px; }
+  .folio-reader-title { max-width:min(180px, 16vw); }
   .folio-reader-zoom > span { min-width:40px; }
 }
 @media (max-width:800px) {

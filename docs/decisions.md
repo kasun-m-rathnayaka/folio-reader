@@ -26,6 +26,12 @@ stutter and freeze. It is removed; this entry replaces its spec, progress and de
   Sentence-case labels with icons, one primary action per screen, tooltips and accessible names on every icon-only
   button, 3:1 control borders, 12 px minimum text, one focus ring. Flat covers; a 150 ms crossfade between library and
   reader and a 2 px hover lift are the only motion, and both go when animations are off.
+- **One typeface:** Inter everywhere (system sans-serif fallbacks only). Instrument Serif and JetBrains Mono were removed
+  at the user's request; headings, the wordmark and cover titles use Inter 600. `verify-assets.mjs` fails if a
+  stylesheet declares another family. Sinhala and other scripts Inter lacks fall back to the system font.
+- **Zoom:** WebView2's own zoom (touchpad pinch, Ctrl+wheel, Ctrl +/-) is off and reset to 100 % at start-up, because it
+  scaled the entire window. In the reader, pinch and Ctrl+wheel zoom the page (25–400 %); text size is a Setting.
+- **Reader toolbar:** a three-column grid keeps the page navigator centred; the title is clipped with an ellipsis.
 - **PDF.js:** character maps, standard fonts, ICC profiles and the WebAssembly image decoders are vendored from the
   pinned `pdfjs-dist` (`npm run vendor:pdfjs`); the scripting sandbox and no-wasm fallbacks are left out. Only the
   text-layer rules of `pdf_viewer.css` are kept (4 KB instead of 168 KB).

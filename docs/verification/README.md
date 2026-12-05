@@ -20,6 +20,12 @@ every push. Still to check by hand on a Windows PC: `%LocalAppData%\Folio\WebVie
 to the executable; importing a large folder and scrolling the library stay smooth; the installer, "Open with" and
 uninstall prompts; backup and restore between two PCs.
 
+Reader polish (Inter only, centred page navigator, clipped title, pinch zoom): the toolbar was measured in the harness at
+1230, 1000 and 760 px (navigator centre equals window centre, long title ellipsised, no overflow), the computed
+font-family of every text element is Inter, and a reader scenario checks that Ctrl+wheel is cancelled and zooms the page
+between 25 % and 400 %. Check by hand on Windows: pinching on the touchpad never changes the size of the window's
+contents (library, details, settings) and zooms the page smoothly in the reader; Ctrl +/- zoom the page only.
+
 ## October 26 feature update
 
 Shelf rename/reorder/delete, recursive folder and drag/drop import, permanent Trash deletion, PDF-content search, scanned-page OCR text overlays, PDF reading and notebook workflows are now implemented. Reflow, read-aloud, notebook export, and disconnected AI scaffolding have been removed.

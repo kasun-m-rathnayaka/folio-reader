@@ -36,9 +36,14 @@ console.log(`Verified PDF.js ${version}: renderer, worker, character maps, stand
 const css = await readFile(resolve(root, 'wwwroot/css/folio.css'), 'utf8');
 const fonts = [...css.matchAll(/url\(\.\.\/fonts\/([^)]+)\)/g)].map(m => m[1]);
 for (const font of fonts) if (!existsSync(resolve(root, 'wwwroot/fonts', font))) fail(`missing font ${font}`);
-for (const license of ['OFL-InstrumentSerif.txt', 'OFL-Inter.txt', 'OFL-JetBrainsMono.txt'])
-    if (!existsSync(resolve(root, 'wwwroot/fonts', license))) fail(`missing font licence ${license}`);
-console.log(`Verified ${fonts.length} self-hosted font files and their OFL licences.`);
+if (!existsSync(resolve(root, 'wwwroot/fonts', 'OFL-Inter.txt'))) fail('missing font licence OFL-Inter.txt');
+// One typeface throughout: Inter (system fallbacks only). Any other family declared in the app's stylesheets fails the check.
+for (const sheet of ['folio.css', 'folio-library.css', 'folio-reader.css']) {
+    const text = await readFile(resolve(root, 'wwwroot/css', sheet), 'utf8');
+    for (const [, family] of text.matchAll(/font-family:\s*([^;}]+)/g))
+        if (!/^(?:'Inter'|var\(--folio-font\)|inherit)/.test(family.trim())) fail(`${sheet} declares font-family ${family.trim()}; Folio uses Inter only`);
+}
+console.log(`Verified ${fonts.length} self-hosted font files, the Inter licence and a single typeface.`);
 
 // 3. No runtime request leaves the device: no remote stylesheets, fonts, scripts, imports or workers.
 const remote = /(url\(\s*['"]?https?:|@import\s+['"]?https?:|<(?:script|link)[^>]+(?:src|href)=["']https?:|\bimport\s*\(\s*["']https?:|\bfrom\s*["']https?:|new\s+Worker\(\s*["']https?:)/i;

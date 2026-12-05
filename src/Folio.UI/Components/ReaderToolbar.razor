@@ -1,14 +1,17 @@
 @using Folio.Domain.Enums
 <header class="folio-reader-toolbar">
-    <FolioButton Label="Library" Icon="@Icons.Filled.ArrowBack" Variant="FolioButton.ButtonVariant.Ghost" Small="true" AriaLabel="Back to library" Tooltip="Back to library (Esc)" OnClick="OnBack" />
-    <span class="folio-toolbar-divider"></span>
-    <IconButton Label="Contents and bookmarks" Icon="@Icons.Outlined.Toc" Active="@IsOutlineOpen" Expanded="@IsOutlineOpen" OnClick="OnToggleOutline" />
-    <span class="folio-reader-title" title="@Title">@Title</span>
+    <div class="folio-toolbar-start">
+        <FolioButton Label="Library" Icon="@Icons.Filled.ArrowBack" Variant="FolioButton.ButtonVariant.Ghost" Small="true" AriaLabel="Back to library" Tooltip="Back to library (Esc)" OnClick="OnBack" />
+        <span class="folio-toolbar-divider"></span>
+        <IconButton Label="Contents and bookmarks" Icon="@Icons.Outlined.Toc" Active="@IsOutlineOpen" Expanded="@IsOutlineOpen" OnClick="OnToggleOutline" />
+        <span class="folio-reader-title" title="@Title">@Title</span>
+    </div>
     <div class="folio-reader-page-controls" role="group" aria-label="Pages">
         <IconButton Small="true" Label="Previous page" Icon="@Icons.Filled.ChevronLeft" Disabled="@(CurrentPage <= 1)" OnClick="OnPrevPage" />
         <button type="button" class="folio-page-indicator" aria-label="@($"Page {CurrentPage} of {TotalPages}. Go to page")" title="Go to page (Ctrl G)" @onclick="OnOpenGoToPage">@CurrentPage <span>/ @TotalPages</span></button>
         <IconButton Small="true" Label="Next page" Icon="@Icons.Filled.ChevronRight" Disabled="@(CurrentPage >= TotalPages)" OnClick="OnNextPage" />
     </div>
+    <div class="folio-toolbar-end">
     <div class="folio-reader-zoom" role="group" aria-label="Zoom">
         <IconButton Small="true" Label="Zoom out" Tooltip="Zoom out (Ctrl −)" Icon="@Icons.Outlined.ZoomOut" OnClick="OnZoomOut" />
         <span aria-live="polite">@FormatZoom()</span>
@@ -25,6 +28,7 @@
         <MenuDivider />
         <MenuItem Icon="@Icons.Outlined.Fullscreen" OnClick="OnToggleZenMode">@(IsZenMode ? "Exit focus mode (F11)" : "Focus mode (F11)")</MenuItem>
     </Menu>
+    </div>
 </header>
 @code {
     [Parameter] public string Title { get; set; } = "";

@@ -28,6 +28,7 @@ class FolioReaderEngine {
         const options = { signal: this.events.signal };
         this.container.classList.add('folio-reader-container');
         this.container.addEventListener('scroll', () => this.handleScroll(), { ...options, passive: true });
+        this.container.addEventListener('wheel', e => this.handleWheel(e), { ...options, passive: false });
         this.container.addEventListener('mouseup', () => requestAnimationFrame(() => this.handleTextSelection()), options);
         document.addEventListener('selectionchange', () => {
             clearTimeout(this.selectionTimer);
@@ -281,6 +282,23 @@ class FolioReaderEngine {
         this.updateLayoutDisplay(); this.goToPage(index, offset);
     }
     setZoom(zoom) { this.zoom = zoom; this.refreshLayout(); }
+    /** Touchpad pinch arrives as Ctrl+wheel: it zooms the page, never the whole window. */
+    handleWheel(e) {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        if (!this.pdfDoc || this.disposed) return;
+        // A touchpad reports small deltas; a mouse wheel reports about 100 per notch, so give it a fixed step.
+        const step = Math.abs(e.deltaY) >= 50 ? Math.sign(-e.deltaY) * .15 : -e.deltaY * .01;
+        this.pinchTarget = Math.max(.25, Math.min(4, (this.pinchTarget ?? this.getEffectiveZoom()) * Math.exp(step)));
+        if (this.pinchFrame) return;
+        this.pinchFrame = requestAnimationFrame(() => {
+            this.pinchFrame = 0;
+            if (this.disposed) return;
+            this.setZoom(this.pinchTarget);
+            clearTimeout(this.pinchTimer);
+            this.pinchTimer = setTimeout(() => { this.pinchTarget = null; this.emitPosition(); }, 150);
+        });
+    }
     setFitWidth() { this.setZoom(-1); }
     setFitPage() { this.setZoom(-2); }
     setLayoutMode(mode) { this.layoutMode = mode; this.refreshLayout(); }
@@ -401,7 +419,7 @@ class FolioReaderEngine {
     }
     applyTheme(theme) { this.theme = theme; this.pages.forEach(p => p.canvasWrap.style.filter = theme.cssFilter || 'none'); }
     async dispose() {
-        this.disposed = true; this.searchVersion++; clearTimeout(this.positionTimer); clearTimeout(this.resizeTimer); cancelAnimationFrame(this.scrollFrame); this.scrollFrame = 0; clearTimeout(this.chromeTimer); clearTimeout(this.selectionTimer); this.events?.abort(); this.resizeObserver?.disconnect();
+        this.disposed = true; this.searchVersion++; clearTimeout(this.positionTimer); clearTimeout(this.resizeTimer); cancelAnimationFrame(this.scrollFrame); this.scrollFrame = 0; clearTimeout(this.chromeTimer); clearTimeout(this.selectionTimer); clearTimeout(this.pinchTimer); cancelAnimationFrame(this.pinchFrame); this.pinchFrame = 0; this.pinchTarget = null; this.events?.abort(); this.resizeObserver?.disconnect();
         for (const live of [...this.live]) this.recyclePage(this.pages[live]);
         this.pages = []; this.live.clear(); this.active.clear(); this.pageText.clear(); this.dotNetHelper = null;
         await this.loadingTask?.destroy(); this.pdfDoc = null; this.loadingTask = null;

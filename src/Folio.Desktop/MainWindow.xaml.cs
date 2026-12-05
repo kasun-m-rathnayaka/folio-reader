@@ -96,6 +96,12 @@ public partial class MainWindow : Window
                 await e.WebView.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.enable", "{}");
 #endif
 
+                // Touchpad pinch and Ctrl+wheel must not scale the whole window: the reader zooms the page itself and
+                // Settings has a text-size option. A zoom saved in the profile by an earlier run is cleared too.
+                e.WebView.CoreWebView2.Settings.IsZoomControlEnabled = false;
+                e.WebView.CoreWebView2.Settings.IsPinchZoomEnabled = false;
+                e.WebView.ZoomFactor = 1.0;
+
                 e.WebView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = false;
                 e.WebView.CoreWebView2.Settings.IsGeneralAutofillEnabled = false;
             }

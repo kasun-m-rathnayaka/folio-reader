@@ -140,6 +140,10 @@ window.addEventListener('keydown', event => {
     }
 });
 
+// Touchpad pinch and Ctrl+wheel never scale the window (the reader handles them for the page itself).
+window.addEventListener('wheel', event => { if (event.ctrlKey) event.preventDefault(); }, { passive: false });
+for (const name of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(name, event => event.preventDefault());
+
 // File objects cross the WebView boundary through WebView2's typed additionalObjects API.
 document.addEventListener('dragover', event => {
     if (!event.dataTransfer?.types.includes('Files')) return;

@@ -95,6 +95,21 @@ try {
   const canvases=await page.locator('.folio-canvas-layer canvas').count();assert.ok(canvases<=4,`Retained ${canvases} canvases`);
   results.push({scenario:'Last-page navigation retains a bounded canvas window',passed:true,canvases});
 
+  // Touchpad pinch arrives as Ctrl+wheel: the reader zooms the page itself, and the event is cancelled so the browser
+  // (WebView2) never scales the whole window.
+  const wheel=(ctrlKey,deltaY)=>page.evaluate(([ctrlKey,deltaY])=>{const event=new WheelEvent('wheel',{ctrlKey,deltaY,bubbles:true,cancelable:true});document.getElementById('reader').dispatchEvent(event);return event.defaultPrevented;},[ctrlKey,deltaY]);
+  await page.evaluate(()=>window.folioReader.setZoom(1));
+  assert.equal(await wheel(false,-20),false,'a plain wheel scrolls the page');
+  assert.equal(await wheel(true,-30),true,'Ctrl+wheel is cancelled');
+  await page.waitForFunction(()=>window.folioReader.engine.zoom>1);
+  for(let i=0;i<40;i++) await wheel(true,-120);
+  await page.waitForFunction(()=>window.folioReader.engine.zoom===4);
+  for(let i=0;i<80;i++) await wheel(true,120);
+  await page.waitForFunction(()=>window.folioReader.engine.zoom===.25);
+  assert.equal(await page.evaluate(()=>document.documentElement.getBoundingClientRect().width),1200,'the window layout is not scaled');
+  await page.evaluate(()=>window.folioReader.setZoom(1));
+  results.push({scenario:'Pinch (Ctrl+wheel) zooms the page within 25-400% and is cancelled',passed:true});
+
   await page.evaluate(async()=>await window.folioReader.search('Paragraph 15.1'));
   const match=await page.evaluate(()=>window.events.filter(e=>e.method==='OnSearchMatch').at(-1).data);
   assert.equal(match.totalMatches,1);assert.equal(match.pageIndex,14);
