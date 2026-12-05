@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.FOLIO_PLAYWRIGHT_PATH || require.resolve('playwright', { paths: [resolve(root, 'src/Folio.UI')] }));
 const artifacts = resolve(root, '.artifacts/reader-tests');
 await mkdir(artifacts, { recursive:true });
-const errors = [], results = [];
+const errors = [], results = [], served = [];
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
@@ -29,6 +29,7 @@ const server = createServer(async (request, response) => {
     const types = {'.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.pdf':'application/pdf'};
     response.setHeader('Content-Type',types[extname(path)] || 'application/octet-stream');
     response.end(await readFile(path));
+    served.push(url.pathname);
   } catch { response.writeHead(404); response.end(); }
 });
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
@@ -44,6 +45,11 @@ try {
   await page.waitForFunction(()=>window.events.some(e=>e.method==='OnDocumentLoaded'));
   assert.equal(await page.evaluate(()=>window.folioReader.pdfDoc.numPages),300);
   results.push({scenario:'300-page PDF opens and renders text',passed:true,engineOpenMs:Date.now()-start});
+  // The fixtures use Helvetica and Courier without embedding them: PDF.js must load its bundled standard fonts.
+  await page.waitForFunction(()=>window.folioReader.engine.pages[0].rendered);
+  const fonts=served.filter(path=>path.startsWith('/lib/pdfjs/standard_fonts/'));
+  assert.ok(fonts.some(path=>path.endsWith('LiberationSans-Regular.ttf')),`Standard fonts served: ${JSON.stringify(fonts)}`);
+  results.push({scenario:'Non-embedded standard fonts load from the bundled PDF.js assets',passed:true,fonts:fonts.length});
 
   await page.evaluate(()=>{
     const span=Array.from(document.querySelectorAll('[data-page-index="0"] .textLayer span')).find(s=>s.textContent.startsWith('In a world'));

@@ -7,6 +7,10 @@ async function loadPdfJs() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL('../lib/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
     return pdfjs;
 }
+// Bundled with the app (scripts/vendor-pdfjs.mjs): character maps, standard fonts, ICC profiles and image decoders, so
+// PDFs that rely on them render correctly without any network request.
+const pdfAsset = folder => new URL(`../lib/pdfjs/${folder}/`, import.meta.url).href;
+const pdfAssets = () => ({ cMapUrl: pdfAsset('cmaps'), cMapPacked: true, standardFontDataUrl: pdfAsset('standard_fonts'), iccUrl: pdfAsset('iccs'), wasmUrl: pdfAsset('wasm'), useSystemFonts: false });
 
 class FolioReaderEngine {
     constructor() {
@@ -60,7 +64,7 @@ class FolioReaderEngine {
             const pdfjs = await loadPdfJs();
             if (this.disposed) return;
             this.live.clear(); this.active.clear(); this.pageText.clear();
-            this.loadingTask = pdfjs.getDocument({ url, password: password || undefined, isEvalSupported: false, disableAutoFetch: true });
+            this.loadingTask = pdfjs.getDocument({ url, password: password || undefined, isEvalSupported: false, disableAutoFetch: true, ...pdfAssets() });
             timeout = setTimeout(() => this.loadingTask?.destroy(), 30000);
             this.pdfDoc = await this.loadingTask.promise;
             clearTimeout(timeout);

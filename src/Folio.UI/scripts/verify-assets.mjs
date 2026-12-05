@@ -15,7 +15,22 @@ for (const name of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
     const source = await readFile(resolve(root, 'wwwroot/lib/pdfjs', name), 'utf8');
     if (!source.includes(`pdfjsVersion = ${version}`)) fail(`${name} does not match PDF.js ${version}`);
 }
-console.log(`Verified PDF.js ${version}: renderer and worker use the same version.`);
+const pdfjsDir = resolve(root, 'wwwroot/lib/pdfjs');
+const required = { cmaps: ['UniGB-UCS2-H.bcmap', 'UniJIS-UCS2-H.bcmap', 'Adobe-Japan1-UCS2.bcmap'], standard_fonts: ['FoxitSerif.pfb', 'LiberationSans-Regular.ttf', 'LICENSE_FOXIT'], iccs: ['CGATS001Compat-v2-micro.icc'], wasm: ['openjpeg.wasm', 'jbig2.wasm', 'qcms_bg.wasm'] };
+for (const [folder, names] of Object.entries(required))
+    for (const name of names) if (!existsSync(join(pdfjsDir, folder, name))) fail(`missing PDF.js asset ${folder}/${name} (run npm run vendor:pdfjs)`);
+// When node_modules is present (CI runs npm ci first) the vendored copies must match the pinned package byte for byte.
+const pdfjsSource = resolve(root, 'node_modules/pdfjs-dist');
+if (existsSync(pdfjsSource)) {
+    const { folders, skip } = await import('./vendor-pdfjs.mjs');
+    const same = async (a, b) => existsSync(b) && Buffer.compare(await readFile(a), await readFile(b)) === 0;
+    for (const name of ['pdf.min.mjs', 'pdf.worker.min.mjs'])
+        if (!await same(join(pdfjsSource, 'build', name), join(pdfjsDir, name))) fail(`${name} differs from pdfjs-dist ${version}`);
+    for (const folder of folders)
+        for (const name of await readdir(join(pdfjsSource, folder)))
+            if (!skip.test(name) && !await same(join(pdfjsSource, folder, name), join(pdfjsDir, folder, name))) fail(`${folder}/${name} differs from pdfjs-dist ${version}`);
+}
+console.log(`Verified PDF.js ${version}: renderer, worker, character maps, standard fonts and decoders match.`);
 
 // 2. Every font the stylesheets reference is present.
 const css = await readFile(resolve(root, 'wwwroot/css/folio.css'), 'utf8');
