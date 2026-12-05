@@ -47,7 +47,6 @@
             <Placeholder><div class="folio-row-placeholder" style="height: @(_grid ? "340px" : "88px");"><span>Loading books…</span></div></Placeholder>
         </Virtualize>
     </div>
-    @if (!_isTrash && _total > 0) { <LibraryBottomBar Book="@(_focused ?? _hero?.Current)" OnOpen="OnOpenBook" OnDetails="OnDetails" /> }
 </section>
 @code {
     [Parameter] public string? SearchQuery { get; set; }
@@ -72,8 +71,9 @@
     private string Title => _isTrash ? "Trash" : Shelf?.Name ?? StatusFilter switch { ReadingStatus.Reading => "Currently reading", ReadingStatus.WantToRead => "Want to read", ReadingStatus.Finished => "Finished books", _ => "Your library" };
     private string Eyebrow => _isTrash ? "[ TRASH ]" : Shelf != null ? $"[ SHELF · {Shelf.Name.ToUpperInvariant()} · {_total} ]" : StatusFilter != null ? $"[ {Title.ToUpperInvariant()} · {_total} ]" : $"[ ALL BOOKS · {_total} ]";
     private string SectionLabel => _isTrash ? "[ REMOVED BOOKS ]" : Shelf != null ? "[ ON THIS SHELF ]" : "[ ALL BOOKS ]";
-    private Task Focus(Book book) { if (_focused?.Id == book.Id) return Task.CompletedTask; _focused = book; StateHasChanged(); return Task.CompletedTask; }
-    /// <summary>The book the bottom bar and keyboard shortcuts act on: the hovered/focused card, else the hero book.</summary>
+    // Keyboard focus only records the book for shortcuts (Enter, D); nothing on screen depends on it, so no re-render.
+    private void Focus(Book book) => _focused = book;
+    /// <summary>The book keyboard shortcuts act on: the focused card, else the "continue reading" book.</summary>
     public Book? FocusedBook => _focused ?? _hero?.Current;
     private record LibraryRow(IReadOnlyList<Book> Books);
     protected override void OnInitialized() { _grid = Preferences.Current.GridView; _reference = DotNetObjectReference.Create(this); }

@@ -11,6 +11,7 @@ public static class FolioUIServiceCollectionExtensions
         services.AddScoped<FolioNavigator>();
         services.AddScoped<LibraryEvents>();
         services.AddScoped<SceneKeys>();
+        services.AddSingleton<ScopedWork>();
         services.AddSingleton<Folio.Application.Common.Interfaces.IReadingSessionLifetime, ReadingSessionLifetime>();
         return services;
     }

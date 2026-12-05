@@ -1,6 +1,12 @@
-import * as pdfjs from '../lib/pdfjs/pdf.min.mjs';
 import { rotateRect, clampRect, resolvePageIndex } from './reader-geometry.mjs';
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('../lib/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+// PDF.js (≈ 450 KB) loads when the first book opens, not at start-up.
+let pdfjs = null;
+async function loadPdfJs() {
+    if (pdfjs) return pdfjs;
+    pdfjs = await import('../lib/pdfjs/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('../lib/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+    return pdfjs;
+}
 
 class FolioReaderEngine {
     constructor() {
@@ -8,6 +14,7 @@ class FolioReaderEngine {
         this.layoutMode = 'continuous'; this.searchMatches = []; this.searchVersion = 0;
         this.currentSearchMatchIndex = -1; this.currentSearchQuery = ''; this.disposed = true;
         this.history = []; this.historyIndex = -1;
+        this.live = new Set(); this.active = new Set(); this.pageText = new Map();
     }
     init(id, helper) {
         this.container = document.getElementById(id);
@@ -30,8 +37,11 @@ class FolioReaderEngine {
                 this.chromeTimer = setTimeout(() => reader.classList.remove('folio-chrome-revealed'), 2000);
             }
         }, options);
+        // Fit modes re-render on resize; wait until the window or sidebar stops moving.
         this.resizeObserver = new ResizeObserver(() => {
-            if (this.zoom < 0 && this.pdfDoc) this.refreshLayout();
+            if (!(this.zoom < 0 && this.pdfDoc)) return;
+            clearTimeout(this.resizeTimer);
+            this.resizeTimer = setTimeout(() => { if (!this.disposed) this.refreshLayout(); }, 150);
         });
         this.resizeObserver.observe(this.container);
     }
@@ -47,6 +57,9 @@ class FolioReaderEngine {
         let timeout;
         try {
             this.container.replaceChildren();
+            const pdfjs = await loadPdfJs();
+            if (this.disposed) return;
+            this.live.clear(); this.active.clear(); this.pageText.clear();
             this.loadingTask = pdfjs.getDocument({ url, password: password || undefined, isEvalSupported: false, disableAutoFetch: true });
             timeout = setTimeout(() => this.loadingTask?.destroy(), 30000);
             this.pdfDoc = await this.loadingTask.promise;
@@ -60,7 +73,7 @@ class FolioReaderEngine {
             const viewport = firstPage.getViewport({ scale: 1 });
             const fragment = document.createDocumentFragment();
             this.pages = Array.from({ length: this.totalPages }, (_, index) => {
-                const wrapper = document.createElement('div');
+                const wrapper = document.createElement('div'); wrapper.inert = true;
                 wrapper.className = 'folio-page-wrapper'; wrapper.dataset.pageIndex = index; wrapper.setAttribute('aria-label', `Page ${index + 1}`);
                 const canvasWrap = document.createElement('div'); canvasWrap.className = 'folio-canvas-layer';
                 const textLayer = document.createElement('div'); textLayer.className = 'folio-text-layer textLayer';
@@ -127,17 +140,26 @@ class FolioReaderEngine {
         const offset = (this.container.scrollTop - page.container.offsetTop) / page.container.offsetHeight;
         return Number.isFinite(offset) ? Math.max(0, Math.min(1, offset)) : 0;
     }
+    // Scrolling does its work at most once per frame.
     handleScroll() {
-        if (this.disposed || !this.pages.length) return;
-        const marker = this.container.scrollTop + Math.min(120, this.container.clientHeight / 4);
-        if (this.layoutMode !== 'single') {
-            let nearest = 0;
-            for (const page of this.pages) { if (page.container.offsetTop <= marker) nearest = page.index; else break; }
-            this.currentPageIndex = nearest;
+        if (this.disposed || !this.pages.length || this.scrollFrame) return;
+        this.scrollFrame = requestAnimationFrame(() => {
+            this.scrollFrame = 0;
+            if (this.disposed || !this.pages.length) return;
+            if (this.layoutMode !== 'single') this.currentPageIndex = this.pageAt(this.container.scrollTop + Math.min(120, this.container.clientHeight / 4));
+            // Throttle rather than debounce: uninterrupted scrolling still reports progress.
+            if (!this.positionTimer) this.positionTimer = setTimeout(() => { this.positionTimer = null; this.emitPosition(); }, 500);
+            this.scheduleVirtualization();
+        });
+    }
+    /** The last page whose top is at or above y (pages are laid out in order, so a binary search suffices). */
+    pageAt(y) {
+        let low = 0, high = this.pages.length - 1, found = 0;
+        while (low <= high) {
+            const mid = (low + high) >> 1;
+            if (this.pages[mid].container.offsetTop <= y) { found = mid; low = mid + 1; } else high = mid - 1;
         }
-        // Throttle rather than debounce: uninterrupted scrolling still reports progress.
-        if (!this.positionTimer) this.positionTimer = setTimeout(() => { this.positionTimer = null; this.emitPosition(); }, 200);
-        this.scheduleVirtualization();
+        return found;
     }
     async emitPosition() {
         if (this.positionBusy) { this.positionPending = true; return; }
@@ -149,26 +171,29 @@ class FolioReaderEngine {
             } while (this.positionPending && !this.disposed);
         } finally { this.positionBusy = false; }
     }
+    /** Renders the visible pages plus one on each side; recycles the rest. Only pages whose state changes are touched. */
     scheduleVirtualization() {
         if (this.disposed || !this.pages.length) return;
-        const firstVisible = this.pages.findIndex(p => p.container.offsetTop + p.container.offsetHeight > this.container.scrollTop);
-        let endVisible = this.currentPageIndex;
-        for (let i = Math.max(0, firstVisible); i < this.pages.length; i++) {
-            if (this.pages[i].container.offsetTop > this.container.scrollTop + this.container.clientHeight) break;
-            endVisible = i;
+        let start = this.currentPageIndex, end = this.currentPageIndex;
+        if (this.layoutMode !== 'single') {
+            const top = this.container.scrollTop, bottom = top + this.container.clientHeight;
+            start = Math.max(0, Math.min(this.currentPageIndex, this.pageAt(top)) - 1);
+            end = Math.min(this.pages.length - 1, Math.max(this.currentPageIndex, this.pageAt(bottom)) + 1);
         }
-        const start = this.layoutMode === 'single' ? this.currentPageIndex : Math.max(0, Math.min(this.currentPageIndex, firstVisible) - 1);
-        const end = this.layoutMode === 'single' ? this.currentPageIndex : Math.min(this.pages.length - 1, endVisible + 1);
-        for (const page of this.pages) {
-            const visible = page.index >= start && page.index <= end;
-            page.container.inert = !visible;
-            if (visible) { if (!page.rendered && !page.rendering) this.renderPage(page); }
-            else if (page.rendered || page.rendering) this.recyclePage(page);
+        const next = new Set();
+        for (let i = start; i <= end; i++) next.add(i);
+        for (const index of this.active) if (!next.has(index)) this.pages[index].container.inert = true;
+        for (const index of this.live) if (!next.has(index)) this.recyclePage(this.pages[index]);
+        for (const index of next) {
+            const page = this.pages[index];
+            page.container.inert = false;
+            if (!page.rendered && !page.rendering) this.renderPage(page);
         }
+        this.active = next;
     }
     async renderPage(page) {
         if (!page || page.rendering || this.disposed) return;
-        page.rendering = true;
+        page.rendering = true; this.live.add(page.index);
         const generation = ++page.generation;
         try {
             page.proxy ||= await this.pdfDoc.getPage(page.index + 1);
@@ -234,6 +259,7 @@ class FolioReaderEngine {
         page.canvasWrap.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; });
         page.canvasWrap.replaceChildren(); page.textLayer.replaceChildren(); page.linkLayer.replaceChildren();
         page.rendered = false; page.rendering = false; page.renderTask = null; page.textTask = null;
+        this.live.delete(page.index);
     }
     goToPage(index, offset = 0, report = true, schedule = true) {
         if (!this.pages.length) return;
@@ -245,7 +271,8 @@ class FolioReaderEngine {
     }
     refreshLayout() {
         const index = this.currentPageIndex, offset = this.currentOffset();
-        this.pages.forEach(p => this.recyclePage(p)); this.updateLayoutDisplay(); this.goToPage(index, offset);
+        for (const live of [...this.live]) this.recyclePage(this.pages[live]);
+        this.updateLayoutDisplay(); this.goToPage(index, offset);
     }
     setZoom(zoom) { this.zoom = zoom; this.refreshLayout(); }
     setFitWidth() { this.setZoom(-1); }
@@ -312,13 +339,18 @@ class FolioReaderEngine {
             this.currentSearchQuery = normalized; this.currentSearchMatchIndex = -1; this.searchMatches = [];
             const version = ++this.searchVersion;
             for (let index = 0; index < this.totalPages; index++) {
-                const proxy = await this.pdfDoc.getPage(index + 1), content = await proxy.getTextContent();
+                // Page text is read once per document; later queries only scan the cached strings.
+                let text = this.pageText.get(index);
+                if (text === undefined) {
+                    const proxy = await this.pdfDoc.getPage(index + 1), content = await proxy.getTextContent();
+                    text = content.items.map(i => i.str || '').join(' ').toLowerCase();
+                    this.pageText.set(index, text);
+                }
                 if (version !== this.searchVersion || this.disposed) return;
-                let text = content.items.map(i => i.str || '').join(' ').toLowerCase();
                 let position = text.indexOf(normalized);
                 while (position !== -1) { this.searchMatches.push({ pageIndex:index, charIndex:position }); position = text.indexOf(normalized, position + normalized.length); }
                 if (index === this.currentPageIndex) this.markSearch(this.pages[index]);
-                if (index % 8 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+                if (index % 32 === 0) await new Promise(resolve => setTimeout(resolve, 0));
             }
         }
         const total = this.searchMatches.length;
@@ -351,8 +383,9 @@ class FolioReaderEngine {
     }
     applyTheme(theme) { this.theme = theme; this.pages.forEach(p => p.canvasWrap.style.filter = theme.cssFilter || 'none'); }
     async dispose() {
-        this.disposed = true; this.searchVersion++; clearTimeout(this.positionTimer); clearTimeout(this.chromeTimer); clearTimeout(this.selectionTimer); this.events?.abort(); this.resizeObserver?.disconnect();
-        this.pages.forEach(p => this.recyclePage(p)); this.pages = []; this.dotNetHelper = null;
+        this.disposed = true; this.searchVersion++; clearTimeout(this.positionTimer); clearTimeout(this.resizeTimer); cancelAnimationFrame(this.scrollFrame); this.scrollFrame = 0; clearTimeout(this.chromeTimer); clearTimeout(this.selectionTimer); this.events?.abort(); this.resizeObserver?.disconnect();
+        for (const live of [...this.live]) this.recyclePage(this.pages[live]);
+        this.pages = []; this.live.clear(); this.active.clear(); this.pageText.clear(); this.dotNetHelper = null;
         await this.loadingTask?.destroy(); this.pdfDoc = null; this.loadingTask = null;
         this.container?.replaceChildren();
     }

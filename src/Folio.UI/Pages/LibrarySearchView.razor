@@ -1,7 +1,6 @@
 @using Folio.Application.Search
-@using Microsoft.Extensions.DependencyInjection
 @implements IDisposable
-@inject IServiceScopeFactory Scopes
+@inject ScopedWork Work
 @inject IDocumentTextService Text
 <section class="folio-search-page">
     <div class="folio-eyebrow">ACROSS YOUR LIBRARY</div><h1>Search PDF contents</h1>
@@ -39,9 +38,8 @@
         {
             await Task.Delay(500, cancellation.Token);
             var progress = new Progress<TextIndexProgress>(p => { if (!_disposed && !cancellation.IsCancellationRequested) { if (p.Total == 0) _warnings.Add(p.BookTitle); else _status = $"Indexing {p.BookTitle}: page {p.Page} of {p.Total}"; _ = InvokeAsync(StateHasChanged); } });
-            await Text.IndexLibraryAsync(progress, cancellation.Token);
-            await using var scope = Scopes.CreateAsyncScope();
-            var results = await scope.ServiceProvider.GetRequiredService<ISearchService>().SearchLibraryAsync(query, cancellation.Token);
+            await Task.Run(() => Text.IndexLibraryAsync(progress, cancellation.Token), cancellation.Token);
+            var results = await Work.RunAsync<ISearchService, IReadOnlyList<SearchResultDto>>(s => s.SearchLibraryAsync(query, cancellation.Token), cancellation.Token);
             if (_cancellation == cancellation) { _results = results; _ran = true; }
         }
         catch (OperationCanceledException) { }

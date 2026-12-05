@@ -66,6 +66,41 @@ public class DocumentTextTests
         finally { File.Delete(path); }
     }
 
+    [Fact]
+    public async Task IndexingARealBook_ReadsEveryPageOnce_AndIsFindableByPage()
+    {
+        var pdf = Path.Combine(Fixtures(), "01_single_column_book_300p.pdf");
+        var path = Path.Combine(Path.GetTempPath(), $"folio-text-{Guid.NewGuid():N}.db");
+        var options = new DbContextOptionsBuilder<FolioDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options;
+        try
+        {
+            var extractor = new PdfPigTextExtractor();
+            var pages = (await extractor.ExtractMetadataAsync(pdf)).PageCount;
+            var book = new Book { Sha256 = new string('f', 64), Title = "Fixture", PageCount = pages, FilePath = pdf };
+            await using (var db = new FolioDbContext(options)) { await db.Database.EnsureCreatedAsync(); db.Books.Add(book); await db.SaveChangesAsync(); }
+            var text = new DocumentTextService(new Factory(options), extractor);
+            Assert.True(await text.IndexBookAsync(book.Id));
+            await using var check = new FolioDbContext(options);
+            Assert.Equal(pages, await check.DocumentPages.CountAsync(p => p.BookId == book.Id));
+            Assert.Contains("Paragraph 15.1", (await text.GetPageAsync(book.Id, 14)).Text);
+            // A second pass finds everything cached and does not touch the PDF.
+            var counting = new Extractor((_, _) => throw new InvalidOperationException("should not re-read"));
+            await new DocumentTextService(new Factory(options), counting).IndexLibraryAsync();
+            Assert.Equal(0, counting.Calls);
+        }
+        finally { File.Delete(path); }
+    }
+
+    private static string Fixtures()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, "fixtures", "pdf");
+            if (Directory.Exists(candidate)) return candidate;
+        }
+        throw new DirectoryNotFoundException("Could not find fixtures/pdf directory.");
+    }
+
     private sealed class SynchronousProgress(Action<TextIndexProgress> report) : IProgress<TextIndexProgress>
     {
         public void Report(TextIndexProgress value) => report(value);

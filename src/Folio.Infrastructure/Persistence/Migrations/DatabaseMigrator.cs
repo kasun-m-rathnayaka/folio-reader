@@ -89,13 +89,6 @@ public class DatabaseMigrator : IDatabaseMigrator
         if (currentVersion > LatestVersion)
             throw new InvalidOperationException("This library was created by a newer version of Folio. Open it with that version.");
 
-        await using (var check = connection.CreateCommand())
-        {
-            check.CommandText = "PRAGMA quick_check;";
-            if (!string.Equals(Convert.ToString(await check.ExecuteScalarAsync(cancellationToken)), "ok", StringComparison.Ordinal))
-                throw new InvalidOperationException("Library integrity check failed. Restore a verified backup before continuing.");
-        }
-
         var pendingMigrations = _migrations
             .Where(m => m.Version > currentVersion)
             .OrderBy(m => m.Version)
@@ -104,6 +97,15 @@ public class DatabaseMigrator : IDatabaseMigrator
         if (pendingMigrations.Count == 0)
         {
             return currentVersion;
+        }
+
+        // The integrity check reads the whole file, which grows with the search text cache: run it only before an
+        // upgrade, not on every start. WAL journaling already protects ordinary writes against crashes.
+        await using (var check = connection.CreateCommand())
+        {
+            check.CommandText = "PRAGMA quick_check;";
+            if (!string.Equals(Convert.ToString(await check.ExecuteScalarAsync(cancellationToken)), "ok", StringComparison.Ordinal))
+                throw new InvalidOperationException("Library integrity check failed. Restore a verified backup before continuing.");
         }
 
         // Automatic pre-migration backup before applying any new version

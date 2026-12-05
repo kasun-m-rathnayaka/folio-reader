@@ -41,6 +41,20 @@ public class StartupCompatibilityTests : IDisposable
     }
 
     [Fact]
+    public async Task Connections_UseWalWithNormalSync()
+    {
+        await using (var setup = new FolioDbContext(_options)) await new DatabaseMigrator(setup, _files).MigrateAsync();
+        await using var db = new FolioDbContext(_options);
+        await db.Database.OpenConnectionAsync(); // EF opens connections through the interceptor, as the app's queries do
+        var connection = db.Database.GetDbConnection();
+        await using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA journal_mode;";
+        Assert.Equal("wal", Convert.ToString(await command.ExecuteScalarAsync()));
+        command.CommandText = "PRAGMA synchronous;";
+        Assert.Equal(1L, Convert.ToInt64(await command.ExecuteScalarAsync())); // 1 = NORMAL
+    }
+
+    [Fact]
     public async Task HistoricalVersionOne_UpgradesWithoutLosingNotesOrIsoDates()
     {
         var id = Guid.NewGuid();

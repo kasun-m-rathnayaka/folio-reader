@@ -48,15 +48,29 @@
     [Parameter] public EventCallback OnFindPrevious { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
+    private CancellationTokenSource? _delay;
+
+    // Searching scans every page: wait until typing pauses for 250 ms.
     private async Task HandleInput(ChangeEventArgs e)
     {
         Query = e.Value?.ToString() ?? "";
+        _delay?.Cancel();
+        var delay = _delay = new CancellationTokenSource();
+        try { await Task.Delay(250, delay.Token); }
+        catch (OperationCanceledException) { return; }
+        finally { if (_delay == delay) _delay = null; delay.Dispose(); }
         await OnQueryChanged.InvokeAsync(Query);
     }
 
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter")
+        if (e.Key == "Enter" && _delay != null)
+        {
+            // Enter before the pause: search for what was typed now.
+            _delay.Cancel();
+            await OnQueryChanged.InvokeAsync(Query);
+        }
+        else if (e.Key == "Enter")
         {
             if (e.ShiftKey)
             {

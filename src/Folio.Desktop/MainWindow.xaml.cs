@@ -18,6 +18,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         SourceInitialized += (_, _) => Services.WindowTheme.Apply(this, preferences.Current.DarkMode);
 
+        // The WebView2 cache (HTTP, code and GPU caches) lives on the system drive under %LocalAppData%\Folio\WebView2,
+        // not next to the executable, which may be read-only or on a slow, removable or network drive.
+        var webViewData = Services.DesktopPaths.PrepareWebViewDataFolder();
+        blazorWebView.BlazorWebViewInitializing += (_, e) => e.UserDataFolder = webViewData;
         blazorWebView.Services = services;
         _close = new Services.WindowCloseCoordinator(this, async () =>
         {
@@ -79,6 +83,8 @@ public partial class MainWindow : Window
                     }
                     catch (JsonException) { }
                 };
+#if DEBUG
+                // Script errors reach the log in development builds; Release skips the inspector's overhead.
                 var receiver = e.WebView.CoreWebView2.GetDevToolsProtocolEventReceiver("Runtime.exceptionThrown");
                 receiver.DevToolsProtocolEventReceived += (_, details) =>
                 {
@@ -88,6 +94,7 @@ public partial class MainWindow : Window
                     ((ILogger<MainWindow>?)services.GetService(typeof(ILogger<MainWindow>)))?.LogError("WebView runtime error: {Description}", description);
                 };
                 await e.WebView.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.enable", "{}");
+#endif
 
                 e.WebView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = false;
                 e.WebView.CoreWebView2.Settings.IsGeneralAutofillEnabled = false;

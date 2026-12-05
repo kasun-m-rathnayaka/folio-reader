@@ -2,7 +2,7 @@
 @implements IDisposable
 @using Microsoft.Extensions.DependencyInjection
 @inject ILibraryService Library
-@inject IServiceScopeFactory Scopes
+@inject ScopedWork Work
 @inject IAppPreferencesService Preferences
 @inject IFilePickerService FilePicker
 @inject IJSRuntime JS
@@ -163,11 +163,22 @@
     }
     protected override async Task OnAfterRenderAsync(bool firstRender) { if (firstRender) { await ApplyPreferences(); await DrainImports(); } }
 
-    // Typing filters the current library view through its address (?q=); Enter searches inside PDFs (/search).
-    private void SearchInput(ChangeEventArgs e)
+    // Typing filters the current library view through its address (?q=) once typing pauses for 300 ms; Enter searches
+    // inside PDFs (/search) at once.
+    private CancellationTokenSource? _searchDelay;
+    private async Task SearchInput(ChangeEventArgs e)
     {
         _search = e.Value?.ToString() ?? "";
         if (_route.Search) return;
+        _searchDelay?.Cancel();
+        var delay = _searchDelay = new CancellationTokenSource();
+        try { await Task.Delay(300, delay.Token); }
+        catch (OperationCanceledException) { return; }
+        finally { if (_searchDelay == delay) _searchDelay = null; delay.Dispose(); }
+        ApplySearch();
+    }
+    private void ApplySearch()
+    {
         var q = string.IsNullOrWhiteSpace(_search) ? null : _search;
         var target = _route switch
         {
@@ -179,7 +190,12 @@
         // Typing replaces the history entry instead of adding one per keystroke.
         Navigator.Go(target, replace: true);
     }
-    private void SearchKey(KeyboardEventArgs e) { if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(_search)) Navigator.Go(FolioRoutes.Search(_search.Trim())); }
+    private void SearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key != "Enter" || string.IsNullOrWhiteSpace(_search)) return;
+        _searchDelay?.Cancel();
+        Navigator.Go(FolioRoutes.Search(_search.Trim()));
+    }
 
     public async Task RefreshNavigation() { _counts = await Library.GetCountsAsync(); _shelves = await Library.GetShelvesAsync(); StateHasChanged(); }
     /// <summary>Pages call this after changing books or shelves so counts and open views refresh.</summary>
@@ -238,12 +254,13 @@
         {
             var paths = await Task.Run(() => ImportInbox.Expand(sources, _importCancellation.Token), _importCancellation.Token);
             if (paths.Count == 0) { Notifications.Add("No PDF files were found in the selected files or folders.", Severity.Info); return; }
-            await using var scope = Scopes.CreateAsyncScope();
-            var importer = scope.ServiceProvider.GetRequiredService<IBookImportService>();
+            var token = _importCancellation.Token;
             for (var index = 0; index < paths.Count; index++)
             {
-                _importCancellation.Token.ThrowIfCancellationRequested();
-                try { _importResults.Add(await importer.ImportFileAsync(paths[index], _importCancellation.Token)); }
+                token.ThrowIfCancellationRequested();
+                var path = paths[index];
+                // Hashing, copying, metadata and the cover all run on the thread pool, one book at a time.
+                try { _importResults.Add(await Work.RunAsync<IBookImportService, ImportResult>(importer => importer.ImportFileAsync(path, token), token)); }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex) { _importResults.Add(new(false, new Book { Title = Path.GetFileNameWithoutExtension(paths[index]) }, ex.Message)); }
                 _importProgress = (double)(index + 1) / paths.Count; StateHasChanged();
@@ -254,5 +271,5 @@
         finally { _importing = false; _importCancellation.Dispose(); _importCancellation = null; await NotifyLibraryChangedAsync(); StateHasChanged(); }
         await DrainImports();
     }
-    public void Dispose() { Inbox.Changed -= ImportQueued; Navigation.LocationChanged -= LocationChanged; _importCancellation?.Cancel(); }
+    public void Dispose() { Inbox.Changed -= ImportQueued; Navigation.LocationChanged -= LocationChanged; _importCancellation?.Cancel(); _searchDelay?.Cancel(); }
 }

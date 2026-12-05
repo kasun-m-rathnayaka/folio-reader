@@ -1,8 +1,7 @@
 @page "/book/{BookId:guid}"
-@using Microsoft.Extensions.DependencyInjection
 @using Folio.Application.Annotations
 @inject ILibraryService Library
-@inject IServiceScopeFactory Scopes
+@inject ScopedWork Work
 @inject FolioNavigator Navigator
 @inject IBookUrlResolver Urls
 @inject IDialogService Dialogs
@@ -82,9 +81,9 @@ else if (_book != null)
         _book = await Library.GetBookAsync(BookId);
         _missing = _book == null;
         if (_book == null) return;
-        await using var scope = Scopes.CreateAsyncScope();
-        _highlights = (await scope.ServiceProvider.GetRequiredService<IAnnotationService>().GetAnnotationsForBookAsync(BookId)).Count;
-        _bookmarks = (await scope.ServiceProvider.GetRequiredService<IBookmarkService>().GetBookmarksAsync(BookId)).Count;
+        var id = BookId;
+        _highlights = await Work.RunAsync<IAnnotationService, int>(async s => (await s.GetAnnotationsForBookAsync(id)).Count);
+        _bookmarks = await Work.RunAsync<IBookmarkService, int>(async s => (await s.GetBookmarksAsync(id)).Count);
         var shelves = await Library.GetShelvesAsync();
         _shelfNames = shelves.Where(s => _book.BookShelves.Any(b => b.ShelfId == s.Id)).Select(s => s.Name).ToList();
     }

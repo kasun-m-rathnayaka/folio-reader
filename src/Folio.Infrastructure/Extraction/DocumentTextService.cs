@@ -35,27 +35,54 @@ public sealed class DocumentTextService(IDbContextFactory<FolioDbContext> factor
     }
     public async Task<bool> IndexBookAsync(Guid bookId, IProgress<TextIndexProgress>? progress = null, CancellationToken ct = default)
     {
+        await _gate.WaitAsync(ct);
+        try { return await Task.Run(() => IndexBookCoreAsync(bookId, progress, ct), ct); }
+        finally { _gate.Release(); }
+    }
+
+    /// <summary>
+    /// Reads the PDF once, page by page, and stores the pages that are not cached yet in batches of 64 per
+    /// transaction. Progress is reported at most every 250 ms (and at the end) so the search page does not re-render
+    /// for every page.
+    /// </summary>
+    private async Task<bool> IndexBookCoreAsync(Guid bookId, IProgress<TextIndexProgress>? progress, CancellationToken ct)
+    {
         await using var db = await factory.CreateDbContextAsync(ct);
         var book = await db.Books.AsNoTracking().SingleOrDefaultAsync(b => b.Id == bookId && b.TrashedAt == null, ct);
         if (book == null) return true;
         var indexed = (await db.DocumentPages.Where(p => p.BookId == bookId).Select(p => p.PageIndex).ToListAsync(ct)).ToHashSet();
-        for (var page = 0; page < book.PageCount; page++)
+        if (indexed.Count < book.PageCount)
         {
-            ct.ThrowIfCancellationRequested();
-            if (!indexed.Contains(page)) await GetPageAsync(bookId, page, ct);
-            progress?.Report(new(book.Title, page + 1, book.PageCount));
+            var reported = System.Diagnostics.Stopwatch.StartNew();
+            var pending = 0;
+            await foreach (var page in extractor.ReadPagesAsync(book.FilePath, book.PageCount, indexed, ct))
+            {
+                db.DocumentPages.Add(new DocumentPage { BookId = bookId, PageIndex = page.PageIndex, Text = page.PlainText, IsOcr = false, WordsJson = "[]" });
+                if (++pending == 64) { await db.SaveChangesAsync(ct); db.ChangeTracker.Clear(); pending = 0; }
+                if (reported.ElapsedMilliseconds >= 250) { progress?.Report(new(book.Title, page.PageIndex + 1, book.PageCount)); reported.Restart(); }
+            }
+            if (pending > 0) { await db.SaveChangesAsync(ct); db.ChangeTracker.Clear(); }
         }
+        if (book.PageCount > 0) progress?.Report(new(book.Title, book.PageCount, book.PageCount));
         return book.PageCount == 0 || await db.DocumentPages.AnyAsync(p => p.BookId == bookId && p.Text != "", ct);
     }
+
     public async Task IndexLibraryAsync(IProgress<TextIndexProgress>? progress = null, CancellationToken ct = default)
     {
-        await using var db = await factory.CreateDbContextAsync(ct);
-        foreach (var book in await db.Books.AsNoTracking().Where(b => b.TrashedAt == null).ToListAsync(ct))
+        var books = await Task.Run(async () =>
+        {
+            await using var db = await factory.CreateDbContextAsync(ct);
+            return await db.Books.AsNoTracking().Where(b => b.TrashedAt == null)
+                .Select(b => new { b.Id, b.Title, b.PageCount, Cached = db.DocumentPages.Count(p => p.BookId == b.Id), HasText = db.DocumentPages.Any(p => p.BookId == b.Id && p.Text != "") })
+                .ToListAsync(ct);
+        }, ct);
+        foreach (var book in books)
         {
             try
             {
-                if (!await IndexBookAsync(book.Id, progress, ct))
-                    progress?.Report(new($"{book.Title}: no text layer (scanned PDF)", 0, 0));
+                // Fully cached books cost nothing: only books with missing pages are opened.
+                var indexable = book.Cached >= book.PageCount ? book.PageCount == 0 || book.HasText : await IndexBookAsync(book.Id, progress, ct);
+                if (!indexable) progress?.Report(new($"{book.Title}: no text layer (scanned PDF)", 0, 0));
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) { progress?.Report(new($"{book.Title}: {ex.Message}", 0, 0)); }

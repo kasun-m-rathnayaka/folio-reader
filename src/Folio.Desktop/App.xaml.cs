@@ -35,18 +35,8 @@ public partial class App : System.Windows.Application
     private async Task StartAsync(StartupEventArgs e)
     {
 
-        string? dataRoot = null;
-        for (var i = 0; i < e.Args.Length - 1; i++)
-            if (e.Args[i] == "--data-root") dataRoot = System.IO.Path.GetFullPath(e.Args[++i]);
-        var profilePath = System.IO.Path.Combine(AppContext.BaseDirectory, "folio-profile.json");
-        if (dataRoot == null && System.IO.File.Exists(profilePath))
-        {
-            using var profile = System.Text.Json.JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(profilePath));
-            if (profile.RootElement.TryGetProperty("DataRoot", out var root) && !string.IsNullOrWhiteSpace(root.GetString()))
-                dataRoot = System.IO.Path.GetFullPath(root.GetString()!);
-        }
-
-        var logDirectory = System.IO.Path.Combine(dataRoot ?? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio"), "logs");
+        var dataRoot = Services.DesktopPaths.ResolveDataRoot(e.Args, AppContext.BaseDirectory);
+        var logDirectory = System.IO.Path.Combine(dataRoot ?? Services.DesktopPaths.LocalAppDataRoot, "logs");
         _host = Host.CreateDefaultBuilder()
             .ConfigureLogging(logging => logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning)
                 .AddProvider(new LocalFileLoggerProvider(logDirectory)))
@@ -68,19 +58,25 @@ public partial class App : System.Windows.Application
             })
             .Build();
 
-        // Run versioned database migrations on startup (FR-DAT-04)
-        await _host.Services.GetRequiredService<IDatabaseSetup>().InitializeAsync();
-
+        // SQLite runs synchronously even through its async APIs: keep migrations and host start-up off the UI thread.
         // Workers may query Jobs immediately, so schema upgrades must finish first.
-        await _host.StartAsync();
+        var host = _host;
+        await Task.Run(async () =>
+        {
+            await host.Services.GetRequiredService<IDatabaseSetup>().InitializeAsync();
+            await host.StartAsync();
+        });
 
         // File arguments support opening/importing PDFs and isolated verification profiles.
         var pdfPaths = e.Args.Where(arg => arg.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(arg)).ToArray();
         if (pdfPaths.Length > 0)
         {
-            using var scope = _host.Services.CreateScope();
-            var importer = scope.ServiceProvider.GetRequiredService<Folio.Application.Books.IBookImportService>();
-            await importer.ImportFilesAsync(pdfPaths);
+            await Task.Run(async () =>
+            {
+                using var scope = host.Services.CreateScope();
+                var importer = scope.ServiceProvider.GetRequiredService<Folio.Application.Books.IBookImportService>();
+                await importer.ImportFilesAsync(pdfPaths);
+            });
         }
 
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();

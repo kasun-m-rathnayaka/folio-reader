@@ -55,7 +55,8 @@ public static class DependencyInjection
     {
         services.TryAddSingleton<IAppPreferencesService, AppPreferencesService>();
         services.AddSingleton<LibraryMaintenanceGate>();
-        services.AddSingleton<Folio.Application.Books.ILibraryService, LibraryService>();
+        services.AddSingleton<LibraryService>();
+        services.AddSingleton<Folio.Application.Books.ILibraryService>(sp => new OffUiThreadLibraryService(sp.GetRequiredService<LibraryService>()));
 
         services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<IReadingPositionRepository, ReadingPositionRepository>();

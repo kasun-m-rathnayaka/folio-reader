@@ -4,13 +4,14 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace Folio.Infrastructure.Persistence;
 
 /// <summary>
-/// Interceptor ensuring all opened SQLite connections enable WAL mode,
-/// foreign key constraints, and standard busy timeout.
+/// Interceptor ensuring all opened SQLite connections enable WAL mode, foreign key constraints and a busy timeout.
+/// <c>synchronous = NORMAL</c> is the recommended setting with WAL: commits no longer wait for a disk flush (a power
+/// cut can lose the last commit, never corrupt the file), which removes most write latency on slow disks.
 /// </summary>
 public class SqliteConnectionInterceptor : DbConnectionInterceptor
 {
-    /// <summary>Pragmas run on every opened connection. Hosts whose storage cannot use WAL override this.</summary>
-    protected virtual string PragmaCommands => "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
+    /// <summary>Pragmas run on every opened connection.</summary>
+    protected virtual string PragmaCommands => "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
 
     public override void ConnectionOpened(DbConnection connection, ConnectionEndEventData eventData)
     {

@@ -7,7 +7,7 @@
 @using Folio.UI.Services
 @using Folio.Domain.Geometry
 @inject ReaderJsBridge Reader
-@inject IServiceScopeFactory Scopes
+@inject ScopedWork Work
 @inject IReadingSessionLifetime Session
 @inject ILibraryService Library
 @inject IFilePickerService FilePicker
@@ -97,8 +97,7 @@
     }
     private async Task<TValue> Use<TService, TValue>(Func<TService, Task<TValue>> action) where TService : notnull
     {
-        await using var scope = Scopes.CreateAsyncScope();
-        return await action(scope.ServiceProvider.GetRequiredService<TService>());
+        return await Work.RunAsync(action);
     }
     private async Task OpenDocument()
     {
@@ -117,26 +116,34 @@
     private async Task SaveLoop()
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
-        try { while (await timer.WaitForNextTickAsync(_lifetime.Token)) await InvokeAsync(() => Persist(false)); }
+        try { while (await timer.WaitForNextTickAsync(_lifetime.Token)) await InvokeAsync(() => Persist(false, scheduled: true)); }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
     }
-    private async Task Persist(bool throwOnError, bool repaint = true)
+    /// <summary>
+    /// Saves the reading position. The 2 s timer only writes when the position changed and then stayed put for a second,
+    /// or when 30 s of reading time have built up; closing, going back and Retry always write. The reader only repaints
+    /// when the save status shown in the footer changes.
+    /// </summary>
+    private async Task Persist(bool throwOnError, bool repaint = true, bool scheduled = false)
     {
         if (!_loaded) return;
         await _saveLock.WaitAsync();
+        var hadError = _saveError;
         try
         {
             var now = DateTimeOffset.UtcNow;
             if (now - _activity < TimeSpan.FromMinutes(2)) _activeSeconds += (long)Math.Max(0, Math.Min(5, (now - _trackedAt).TotalSeconds));
             _trackedAt = now;
-            if (_savedVersion == _version && _activeSeconds == 0 && !_saveError) return;
+            var moved = _savedVersion != _version;
+            if (scheduled && !_saveError && !(moved && now - _activity >= TimeSpan.FromSeconds(1)) && _activeSeconds < 30) return;
+            if (!moved && _activeSeconds == 0 && !_saveError) return;
             var version = _version; var seconds = _activeSeconds;
             await Use<IReadingPositionService, bool>(async s => { await s.SavePositionAsync(Book.Id, _page, _offset, _zoom, _mode, seconds); return true; });
             _activeSeconds -= seconds; _savedVersion = version; _saveError = false;
         }
         catch (Exception ex) { _saveError = true; Logger.LogError(ex, "Could not save position for {BookId}", Book.Id); if (throwOnError) throw; }
         finally { _saveLock.Release(); }
-        if (!_disposed && repaint) await InvokeAsync(StateHasChanged);
+        if (!_disposed && repaint && hadError != _saveError) await InvokeAsync(StateHasChanged);
     }
     [JSInvokable] public async Task OnDocumentLoaded(DocumentPayload payload)
     {
@@ -149,10 +156,11 @@
     [JSInvokable] public async Task OnPositionChanged(PositionPayload payload)
     {
         if (_disposed) return;
-        _activity = DateTimeOffset.UtcNow; var previous = _page;
+        _activity = DateTimeOffset.UtcNow; var previous = _page; var previousZoom = _zoom;
         _page = Math.Clamp(payload.PageIndex, 0, Math.Max(0, _pages - 1)); _offset = payload.OffsetPercent; _zoom = payload.Zoom; _version++;
         if (_loaded && previous != _page) { await LoadPage(_page); _bookmarked = _bookmarks.Any(b => b.PageIndex == _page && b.IsDogEar); }
-        await InvokeAsync(StateHasChanged);
+        // Scrolling within a page changes only the offset, which nothing on screen shows: skip the re-render.
+        if (previous != _page || previousZoom != _zoom) await InvokeAsync(StateHasChanged);
     }
     [JSInvokable] public async Task OnPageRendered(int page)
     {

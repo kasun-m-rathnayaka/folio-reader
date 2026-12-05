@@ -74,7 +74,7 @@ public class LibraryWorkflowTests : IDisposable
         Assert.Equal("Important thought", (await AnnotationsAsync()).Single().Note);
     }
     [Fact]
-    public async Task GetAll_ReturnsLiveBooksWithShelvesInRequestedOrder()
+    public async Task Query_ReturnsLiveBooksInRequestedOrder_AndBookKeepsItsShelves()
     {
         var first = await Seed();
         await using (var db = new FolioDbContext(_options))
@@ -85,9 +85,9 @@ public class LibraryWorkflowTests : IDisposable
         }
         var shelf = await _library.CreateShelfAsync("Design");
         await _library.SetShelfAsync(first.Id, shelf.Id, true);
-        var all = await _library.GetAllAsync(LibrarySort.Title);
+        var all = (await _library.QueryAsync(new(Sort: LibrarySort.Title))).Books;
         Assert.Equal(["A Reliable Reader", "Another Book"], all.Select(b => b.Title).ToArray());
-        Assert.Equal(shelf.Id, all[0].BookShelves.Single().ShelfId);
+        Assert.Equal(shelf.Id, (await _library.GetBookAsync(all[0].Id))!.BookShelves.Single().ShelfId);
     }
 
     [Fact]

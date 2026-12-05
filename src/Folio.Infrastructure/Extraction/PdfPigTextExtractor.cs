@@ -90,6 +90,26 @@ public class PdfPigTextExtractor : IPdfTextExtractor
         return Task.FromResult<IReadOnlyList<ExtractedPage>>(pages);
     }
 
+    /// <summary>Opens the document once and yields each page as it is extracted.</summary>
+    public async IAsyncEnumerable<ExtractedPage> ReadPagesAsync(string pdfPath, int pageCount, IReadOnlySet<int> skip,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        if (!File.Exists(pdfPath)) throw new FileNotFoundException($"PDF file not found: {pdfPath}", pdfPath);
+        using var document = PdfDocument.Open(pdfPath);
+        var total = Math.Min(pageCount, document.NumberOfPages);
+        for (var p = 0; p < total; p++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (skip.Contains(p)) continue;
+            var page = document.GetPage(p + 1);
+            var dimensions = new PageDimensions(page.Width, page.Height, (int)page.Rotation.Value);
+            var lines = ExtractAndClusterLines(page, dimensions);
+            yield return new ExtractedPage(p, dimensions, lines, string.Join("\n", lines.Select(l => l.Text)));
+            // Keep a long document from monopolising a thread-pool thread.
+            if (p % 16 == 15) await Task.Yield();
+        }
+    }
+
     private static IReadOnlyList<ExtractedLine> ExtractAndClusterLines(Page page, PageDimensions dimensions)
     {
         var rawWords = page.GetWords().ToList();

@@ -1,4 +1,4 @@
-<article class="folio-book-card @(ListMode ? "list-mode" : "")" data-book-id="@Book.Id" @onmouseenter="() => OnFocused.InvokeAsync(Book)" @onfocusin="() => OnFocused.InvokeAsync(Book)">
+<article class="folio-book-card @(ListMode ? "list-mode" : "")" data-book-id="@Book.Id" @onfocusin="() => OnFocused.InvokeAsync(Book)">
     <button class="folio-book-open" @onclick="() => OnOpen.InvokeAsync(Book)" disabled="@Trash" aria-label="@BookGeometry.AccessibleName(Book)">
         <CssBook Book="Book" Height="@(ListMode ? 64 : 176)" Pose="@(ListMode ? CssBook.BookPose.Front : CssBook.BookPose.ThreeQuarter)" Interactive="@(!ListMode && !Trash)" />
         <div class="folio-book-details"><h3 title="@Book.Title">@Book.Title</h3><p>@(string.IsNullOrWhiteSpace(Book.Author) ? "Unknown author" : Book.Author)</p>
