@@ -41,6 +41,15 @@ public class JobRepository : IJobRepository
         await _context.Jobs.AddAsync(job, cancellationToken);
     }
 
+    public Task<int> RequeueInterruptedJobsAsync(CancellationToken cancellationToken = default) =>
+        _context.Jobs
+            .Where(j => j.Status == JobStatus.Running)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(j => j.Status, JobStatus.Queued)
+                .SetProperty(j => j.Progress, 0)
+                .SetProperty(j => j.StartedAt, (DateTimeOffset?)null)
+                .SetProperty(j => j.UpdatedAt, DateTimeOffset.UtcNow), cancellationToken);
+
     public void Update(Job job)
     {
         job.UpdatedAt = DateTimeOffset.UtcNow;

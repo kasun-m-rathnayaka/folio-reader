@@ -41,6 +41,7 @@ public class BackgroundJobWorker : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("Folio background job worker started.");
+        await RequeueInterruptedJobsAsync(stoppingToken);
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -54,17 +55,15 @@ public class BackgroundJobWorker : BackgroundService
                 var bookRepo = scope.ServiceProvider.GetRequiredService<IBookRepository>();
                 var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
+                // Signals are wakeups, not the durable queue. Drop the ones already seen before reading the queue, so a
+                // job enqueued after this point always leaves a signal to wake the wait below.
+                while (_jobQueue.SignalReader.TryRead(out _)) { }
                 var job = await jobRepo.GetNextPendingJobAsync(stoppingToken);
 
                 if (job == null)
                 {
-                    // Signals are wakeups, not the durable queue. Consume stale signals
-                    // and cancel timed-out waits so they cannot accumulate or spin.
-                    while (_jobQueue.SignalReader.TryRead(out _)) { }
-                    using var wakeup = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
-                    wakeup.CancelAfter(TimeSpan.FromSeconds(onBattery ? 8 : 3));
-                    try { await _jobQueue.SignalReader.WaitToReadAsync(wakeup.Token); }
-                    catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested) { }
+                    // Idle: sleep until something is enqueued. No timed polling of the database.
+                    await _jobQueue.SignalReader.WaitToReadAsync(stoppingToken);
                     continue;
                 }
 
@@ -122,6 +121,20 @@ public class BackgroundJobWorker : BackgroundService
         }
 
         _logger.LogInformation("Folio background job worker terminated.");
+    }
+
+    private async Task RequeueInterruptedJobsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var count = await scope.ServiceProvider.GetRequiredService<IJobRepository>().RequeueInterruptedJobsAsync(cancellationToken);
+            if (count > 0) _logger.LogInformation("Requeued {Count} background job(s) interrupted when Folio last closed.", count);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Could not requeue interrupted background jobs.");
+        }
     }
 
     private async Task ProcessJobAsync(
