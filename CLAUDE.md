@@ -1,32 +1,38 @@
 # Folio — working rules for Claude Code
 
-Spec: docs/folio-3d/SPEC.md (source of truth). Progress: docs/folio-3d/PROGRESS.md. Deviations: docs/folio-3d/DECISIONS.md.
+Folio is a Windows-only PDF library and reader (WPF + WebView2 + Blazor + PDF.js + SQLite). Architecture:
+docs/how-folio-works.md. Decisions: docs/decisions.md (ADR-010 describes the current shape). Original product spec:
+docs/Folio-PDF-Reader-Spec.md (superseded where the decision log differs).
 
 ## Workflow
-- Work milestone by milestone (M0–M8). One branch and one PR per milestone: `folio3d/m<N>-<slug>`.
-- Before starting, read PROGRESS.md and continue from the first unchecked step.
-- After each step: build, run the tests that apply, commit, tick the step in PROGRESS.md.
-- A milestone is done only when its "Done when" checks pass, including the Windows CI job. Wait for CI with `gh pr checks --watch`.
-- If a gate fails twice for the same reason, stop, write what failed and why in PROGRESS.md, and ask.
-- Any change to the spec's decisions goes in DECISIONS.md with the reason.
+- After each step: build, run the tests that apply, commit. Record any change to a decision in docs/decisions.md with the reason.
+- A change is done only when CI passes, including the Windows job (it also compiles the installer).
+- If a gate fails twice for the same reason, stop, write down what failed and why, and ask.
 
 ## Commands
 - Build (Linux): dotnet build Folio.sln -c Release -m:1 -warnaserror -p:EnableWindowsTargeting=true
-- .NET tests (Linux): dotnet test tests/Folio.Domain.Tests; dotnet test tests/Folio.Infrastructure.Tests (after M1)
+- .NET tests (Linux): dotnet test tests/Folio.Domain.Tests; dotnet test tests/Folio.Infrastructure.Tests
+- .NET tests (Windows only): tests/Folio.Desktop.Tests, tests/Folio.Platform.Windows.Tests
 - JS: cd src/Folio.UI && npm ci && npm run check && npm test
-- Stage bundle: cd src/Folio.UI && npm run build:stage
-- Web: dotnet run --project src/Folio.Web; e2e: cd tests/Folio.Web.E2E && npx playwright test
+- Reader engine: cd src/Folio.UI && npm run test:reader (set FOLIO_BROWSER_PATH to a Chromium binary on Linux)
+- PDF.js update: change the pinned pdfjs-dist, then npm run vendor:pdfjs
+- Installer (Windows): pwsh installer/build-installer.ps1 -Version <x.y.z> -SourceDir <publish folder>
 
 ## Rules
-- Shared projects target net10.0 only. Windows code lives in Folio.Platform.Windows; browser code in Folio.Platform.Browser.
-- The stage's frame loop stays in JS. .NET sends state changes, never per-frame calls.
-- No runtime network requests: fonts, scripts and workers are bundled.
+- Shared projects target net10.0 only. Windows code lives in Folio.Platform.Windows or Folio.Desktop.
+- No 3D, WebGL or CSS 3D transforms; no web host. Motion is limited to the 150 ms library/reader crossfade and the hover
+  lift, and both respect the Motion setting.
+- No component libraries: use FolioButton, IconButton, Menu, DialogService/FolioDialog and the tokens in folio.css.
+  Every icon-only button needs a Label (accessible name and tooltip). Sentence-case labels; one primary action per screen.
+- Never query SQLite or parse PDFs on the UI thread: go through OffUiThreadLibraryService, ScopedWork or Task.Run.
+- Runtime files stay on the system drive under %LocalAppData%\Folio (WebView2 cache in %LocalAppData%\Folio\WebView2);
+  nothing is written next to the executable.
+- No runtime network requests: fonts, scripts, PDF.js data and workers are bundled.
 - No Stripe Press assets, fonts or copied layouts.
-- Keep the 2D library working at every commit.
 - Marginalia, the Notebook, OCR and quote with citation are removed: do not reintroduce them.
-- Pin exact versions for three, motion, esbuild and SqliteWasmBlazor.
+- Pin exact versions for pdfjs-dist and playwright.
 
 ## Environment notes (cloud container)
-- The .NET 10.0.4xx SDK is not reachable from builds.dotnet.microsoft.com here. Install it from Microsoft's Debian 12 apt repo
-  (packages.microsoft.com/debian/12/prod: dotnet-sdk-10.0 and its runtime/targeting/host packages), extracted into ~/.dotnet.
-- Branch: cloud sessions may be restricted to one development branch; see DECISIONS.md D-001.
+- The .NET 10.0.4xx SDK is not reachable from builds.dotnet.microsoft.com here. Install it from Microsoft's Debian 12 apt
+  repo (packages.microsoft.com/debian/12/prod: dotnet-sdk-10.0 and its runtime/targeting/host packages), extracted into ~/.dotnet.
+- Cloud sessions may be restricted to one development branch.

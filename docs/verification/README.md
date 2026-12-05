@@ -2,6 +2,24 @@
 
 Original verification date: 2026-10-11. Feature update: 2026-10-26. Cleanup verification: 2026-10-27. Target: personal daily use on Windows; the full product specification remains the longer-term backlog.
 
+## December 5 lite release (ADR-010)
+
+3D, the web host and MudBlazor are removed; the UI uses built-in components; the WebView2 cache is fixed to
+`%LocalAppData%\Folio\WebView2`; FTS5 search, desktop backup/restore, bundled PDF.js data, canvas page previews, an
+idle-quiet job worker and a per-user installer are added.
+
+Linux (cloud container): the solution builds with 0 warnings under `-warnaserror`; 10 domain and 54 infrastructure tests
+pass (including FTS5 search and upgrade from schema 5, backup export/restore/rejection, and interrupted-job requeue);
+12 JavaScript unit tests and 9 reader-engine scenarios pass on Chromium (including bundled standard fonts and canvas
+previews). A scripted run of the shared UI in a Blazor Server harness covered menus (arrow keys, Esc, focus return),
+dialogs (Esc, backdrop, focus return), shelf creation, theme switching, details, go to page, the reader menu and the
+command palette with no console errors, and was reviewed in dark and light screenshots.
+
+Windows (CI): build, Desktop and Platform.Windows tests, reader tests on Edge, publish and installer compilation run on
+every push. Still to check by hand on a Windows PC: `%LocalAppData%\Folio\WebView2` is created and nothing appears next
+to the executable; importing a large folder and scrolling the library stay smooth; the installer, "Open with" and
+uninstall prompts; backup and restore between two PCs.
+
 ## October 26 feature update
 
 Shelf rename/reorder/delete, recursive folder and drag/drop import, permanent Trash deletion, PDF-content search, scanned-page OCR text overlays, PDF reading and notebook workflows are now implemented. Reflow, read-aloud, notebook export, and disconnected AI scaffolding have been removed.

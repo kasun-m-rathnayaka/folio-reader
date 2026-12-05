@@ -1,6 +1,6 @@
 # Folio — Desktop PDF Library & Reader
 
-> **Superseded in part by Folio 3D** ([docs/folio-3d/SPEC.md](folio-3d/SPEC.md)): the library is now a 3D stage with a 2D fallback, Folio also ships as a web app, and marginalia, the Notebook, OCR and quote-with-citation were removed. Where the two documents differ, the Folio 3D specification and its [decisions log](folio-3d/DECISIONS.md) apply.
+> **Superseded in part** (see [decisions.md](decisions.md), ADR-010): Folio is a Windows app with a flat 2D library; marginalia, the Notebook, OCR and quote-with-citation were removed. Where the two documents differ, the decision log applies.
 
 ### Product & Technical Specification · v0.1 (draft) · 2026-10-08
 

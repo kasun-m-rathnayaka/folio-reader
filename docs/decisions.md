@@ -2,6 +2,49 @@
 
 This log records architectural, structural, and implementation decisions for the **Folio** desktop PDF reader and library application.
 
+## ADR-010: Folio Lite — Windows only, no 3D, lighter UI (2026-12-05)
+
+The Folio 3D project (a Three.js bookshelf, CSS 3D books, an open-book handoff, and a browser/PWA host) made the app
+stutter and freeze. It is removed; this entry replaces its spec, progress and decision files (`docs/folio-3d/`).
+
+- **Removed:** the WebGL stage, CSS 3D books, the open-book animation and 3D quality settings; the web host
+  (`Folio.Web`, `Folio.Platform.Browser`, their end-to-end and accessibility tests, the Pages deploy); MudBlazor. Old
+  preference files that still mention the library style or 3D quality load unchanged.
+- **Still in force from Folio 3D:** feature removal keeps data and enum values (marginalia, Notebook, OCR, quote with
+  citation stay removed; old rows load); the disk `FileStore` stays in shared Infrastructure; `IBookUrlResolver` is
+  asynchronous and owns the "file missing" check; covers are served with CORS so the details tint can read them; every
+  view has a route (`/shelf?status=`, `?q=` filtering, `/not-found`, closing returns to where the book was opened); one
+  window listener handles library keys (Enter, D/Space, Esc, arrows, 1–9). The development SDK comes from Microsoft's
+  Debian 12 feed in the cloud container.
+- **Files on C::** the WebView2 user-data folder is always `%LocalAppData%\Folio\WebView2` (before, WebView2 created it
+  next to the executable). The library stays in `%LocalAppData%\Folio`; `--data-root` moves only the library.
+- **Responsiveness:** SQLite and PDF work run off the UI thread; the reader saves on change instead of every two
+  seconds; `synchronous = NORMAL` with WAL; the integrity check runs only before an upgrade; search input is debounced;
+  library sorting and filtering happen in SQL; text extraction opens each PDF once; the job worker no longer polls an
+  empty queue; logging is buffered.
+- **Interface:** small built-in components replace MudBlazor (`FolioButton`, `IconButton`, `Menu`, native `<dialog>`).
+  Sentence-case labels with icons, one primary action per screen, tooltips and accessible names on every icon-only
+  button, 3:1 control borders, 12 px minimum text, one focus ring. Flat covers; a 150 ms crossfade between library and
+  reader and a 2 px hover lift are the only motion, and both go when animations are off.
+- **PDF.js:** character maps, standard fonts, ICC profiles and the WebAssembly image decoders are vendored from the
+  pinned `pdfjs-dist` (`npm run vendor:pdfjs`); the scripting sandbox and no-wasm fallbacks are left out. Only the
+  text-layer rules of `pdf_viewer.css` are kept (4 KB instead of 168 KB).
+- **Search:** migration 6 gives `DocumentPages` an `INTEGER PRIMARY KEY` (the implicit rowid could change on VACUUM) and
+  adds an external-content FTS5 index kept by triggers. Queries are one phrase with a prefix last word; `LIKE` remains
+  the fallback.
+- **Backup:** the archive format is unchanged from Folio 3D (zip with `manifest.json` `{App, Format: 1, Created,
+  Books}`, `folio.db`, `library/books`, `library/covers`), now streamed from disk. Restore upgrades the backup's database
+  in a scratch folder, rewrites book and cover paths for this PC, keeps a `before_restore_*.db` snapshot, and swaps
+  contents with SQLite's backup API under `LibraryMaintenanceGate`.
+- **Installer:** Inno Setup, per user, no administrator rights, `%LocalAppData%\Programs\Folio`; "Open with" for PDFs
+  only (never the default app); the library is kept on uninstall unless the user asks. Unsigned until a code-signing
+  certificate is available. Framework-dependent (.NET 10 Desktop Runtime) to keep the download small.
+- **Tests:** coverage that lived only in the web end-to-end suite (routes, a11y checks) is gone with the web host; the
+  reader engine runs in Chromium/Edge (`tests/Folio.Reader.Tests`), and backup, search and worker behaviour have .NET
+  tests that run on Linux.
+
+---
+
 ## ADR-009: Recovery release boundaries and verification (2026-10-11)
 
 - Retain WPF + Blazor Hybrid, SQLite, and PDF.js. Prioritize a reliable personal reader and a calmer BookOrbit-inspired UI before OCR, narration, and AI.
