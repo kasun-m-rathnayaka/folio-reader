@@ -13,7 +13,7 @@
 @inject IFilePickerService FilePicker
 @inject IExternalLinkService Links
 @inject IAppPreferencesService Preferences
-@inject IDialogService Dialogs
+@inject DialogService Dialogs
 @inject NotificationService Notifications
 @inject IJSRuntime JS
 @inject IBookUrlResolver Urls
@@ -37,11 +37,11 @@
                 <div class="folio-reader-state" aria-live="polite">
                     @if (_error != null)
                     {
-                        <MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Large" /><h2>@(_passwordRequired ? "This PDF is password protected" : "We couldn’t open this book")</h2><p>@_error</p>
+                        <Icon Svg="@Icons.Outlined.Description" /><h2>@(_passwordRequired ? "This PDF is password protected" : "We couldn’t open this book")</h2><p>@_error</p>
                         @if (_passwordRequired) { <input class="folio-input-field" type="password" aria-label="PDF password" placeholder="Password" @bind="_password" /> }
-                        <div class="d-flex gap-2"><button class="folio-primary-btn" @onclick="Retry">@(_passwordRequired ? "Unlock PDF" : "Try again")</button><button class="folio-subtle-btn" @onclick="Locate">Locate PDF</button><button class="folio-subtle-btn" @onclick="Back">Back to library</button></div>
+                        <div class="folio-inline-actions"><button class="folio-primary-btn" @onclick="Retry">@(_passwordRequired ? "Unlock PDF" : "Try again")</button><button class="folio-subtle-btn" @onclick="Locate">Locate PDF</button><button class="folio-subtle-btn" @onclick="Back">Back to library</button></div>
                     }
-                    else { <MudProgressCircular Indeterminate="true" Size="Size.Small" aria-label="Opening your book" /><p>Opening your book…</p> }
+                    else { <Spinner Label="Opening your book" /><p>Opening your book…</p> }
                 </div>
             }
         </div>
@@ -226,7 +226,7 @@
     [JSInvokable] public async Task OnExternalLinkRequested(string url)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")) return;
-        if (await Dialogs.ShowMessageBox("Open external link?", uri.GetLeftPart(UriPartial.Authority), yesText: "Open in browser", cancelText: "Cancel") == true) await Links.OpenAsync(uri);
+        if (await ConfirmActionDialog.ShowAsync(Dialogs, "Open external link?", "This link opens in your web browser.", "Open in browser", uri.GetLeftPart(UriPartial.Authority), danger: false)) await Links.OpenAsync(uri);
     }
     [JSInvokable] public async Task OnReaderShortcut(ShortcutPayload shortcut)
     {

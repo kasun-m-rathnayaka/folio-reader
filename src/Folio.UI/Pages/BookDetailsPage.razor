@@ -4,7 +4,7 @@
 @inject ScopedWork Work
 @inject FolioNavigator Navigator
 @inject IBookUrlResolver Urls
-@inject IDialogService Dialogs
+@inject DialogService Dialogs
 @inject NotificationService Notifications
 @inject IJSRuntime JS
 @inject SceneKeys Keys
@@ -38,20 +38,17 @@ else if (_book != null)
             <div class="folio-details-actions">
                 <BracketButton Label="READ" Hint="Enter" AriaLabel="@($"Read {_book.Title}")" OnClick="Read" />
                 <BracketButton Label="EDIT" Plus="false" OnClick="Edit" />
-                <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" PopoverClass="folio-action-menu">
-                    <ActivatorContent><span class="folio-bracket" role="button" tabindex="0" aria-label="Move to shelf"><span class="folio-bracket-edge" aria-hidden="true">[</span><span class="folio-bracket-label">MOVE TO SHELF</span><span class="folio-bracket-edge" aria-hidden="true">]</span></span></ActivatorContent>
-                    <ChildContent>
-                        @if (Layout?.Shelves is not { Count: > 0 } shelves) { <MudMenuItem Disabled="true">Create a shelf first</MudMenuItem> }
-                        else
+                <Menu Label="Move to shelf" Text="MOVE TO SHELF" ButtonClass="folio-bracket">
+                    @if (Layout?.Shelves is not { Count: > 0 } shelves) { <MenuItem Disabled="true">Create a shelf first</MenuItem> }
+                    else
+                    {
+                        foreach (var shelf in shelves)
                         {
-                            foreach (var shelf in shelves)
-                            {
-                                var on = _book.BookShelves.Any(s => s.ShelfId == shelf.Id);
-                                <MudMenuItem Icon="@(on ? Icons.Material.Filled.CheckBox : Icons.Material.Outlined.CheckBoxOutlineBlank)" OnClick="() => ToggleShelf(shelf, !on)">@shelf.Name</MudMenuItem>
-                            }
+                            var on = _book.BookShelves.Any(s => s.ShelfId == shelf.Id);
+                            <MenuItem Checked="@on" Icon="@(on ? Icons.Filled.CheckBox : Icons.Outlined.CheckBoxOutlineBlank)" OnClick="() => ToggleShelf(shelf, !on)">@shelf.Name</MenuItem>
                         }
-                    </ChildContent>
-                </MudMenu>
+                    }
+                </Menu>
                 <BracketButton Label="MOVE TO TRASH" Plus="false" Class="is-danger" OnClick="Trash" />
             </div>
             <BracketButton Label="BACK TO SHELF" Plus="false" Hint="Esc" Class="folio-details-back" OnClick="Back" />
@@ -91,10 +88,12 @@ else if (_book != null)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) _keys = await Keys.AttachAsync(Key);
-        if (_book == null || _tinted) return;
+        // The book loads off the UI thread, so a render can finish before the details section exists.
+        if (_book == null || _tinted || string.IsNullOrEmpty(_root.Id)) return;
         _tinted = true;
         var cover = await Urls.GetCoverUrlAsync(_book);
-        await JS.InvokeVoidAsync("folioShell.applyBookTint", _root, cover);
+        try { await JS.InvokeVoidAsync("folioShell.applyBookTint", _root, cover); }
+        catch (JSException) { } // the tint is decoration: never fail the page over it
     }
 
     private Task Read() => _book == null ? Task.CompletedTask : Navigator.OpenBookAsync(_book.Id);

@@ -1,0 +1,7 @@
+@* A 24×24 Material icon drawn in the current text colour. Decorative: the button or label around it carries the name. *@
+<svg class="folio-icon @(Small ? "is-small" : "") @Class" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">@((MarkupString)Svg)</svg>
+@code {
+    [Parameter, EditorRequired] public string Svg { get; set; } = "";
+    [Parameter] public bool Small { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

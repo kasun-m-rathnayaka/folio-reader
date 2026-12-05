@@ -1,61 +1,32 @@
-@inject NotificationService Notifications
-
-<MudDialog>
-    <TitleContent>
-        <MudText Typo="Typo.h6">Go to Page</MudText>
-    </TitleContent>
+<FolioDialog Class="folio-shelf-dialog">
+    <TitleContent><h2>Go to page</h2></TitleContent>
     <DialogContent>
-        <MudText Typo="Typo.body2" Class="mb-3" Color="Color.Secondary">
-            Enter a page number between 1 and @TotalPages
-        </MudText>
-        <MudNumericField @bind-Value="_targetPage"
-                         Label="Page Number"
-                         Min="1"
-                         Max="@TotalPages"
-                         Variant="Variant.Outlined"
-                         Immediate="true"
-                         AutoFocus="true"
-                         OnKeyDown="@HandleKeyDown" />
+        <form id="folio-go-to-page" @onsubmit="Submit" @onsubmit:preventDefault>
+            <label class="folio-field-label" for="folio-page-number">Page number (1–@TotalPages)</label>
+            <input @ref="_input" id="folio-page-number" class="folio-input-field" type="number" inputmode="numeric" min="1" max="@TotalPages" step="1" @bind="_targetPage" @bind:event="oninput" aria-describedby="folio-page-error" />
+            <p id="folio-page-error" class="folio-error-text" role="alert">@_error</p>
+        </form>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit">Go</MudButton>
+        <button type="button" class="folio-subtle-btn" @onclick="() => Dialog.Cancel()">Cancel</button>
+        <button type="submit" class="folio-primary-btn" form="folio-go-to-page">Go</button>
     </DialogActions>
-</MudDialog>
-
+</FolioDialog>
 @code {
-    [CascadingParameter]
-    private IMudDialogInstance MudDialog { get; set; } = default!;
+    [CascadingParameter] private DialogReference Dialog { get; set; } = default!;
+    [Parameter] public int CurrentPage { get; set; } = 1;
+    [Parameter] public int TotalPages { get; set; } = 1;
+    private int? _targetPage = 1;
+    private string? _error;
+    private ElementReference _input;
 
-    [Parameter]
-    public int CurrentPage { get; set; } = 1;
+    protected override void OnInitialized() => _targetPage = Math.Clamp(CurrentPage, 1, Math.Max(1, TotalPages));
 
-    [Parameter]
-    public int TotalPages { get; set; } = 1;
-
-    private int _targetPage = 1;
-
-    protected override void OnInitialized()
-    {
-        _targetPage = Math.Clamp(CurrentPage, 1, TotalPages);
-    }
+    protected override async Task OnAfterRenderAsync(bool firstRender) { if (firstRender) await _input.FocusAsync(); }
 
     private void Submit()
     {
-        MudDialog.Close(DialogResult.Ok(_targetPage));
-    }
-
-    private void Cancel()
-    {
-        MudDialog.Cancel();
-    }
-
-    private void HandleKeyDown(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter")
-        {
-            Submit();
-        }
+        if (_targetPage is not { } page || page < 1 || page > TotalPages) { _error = $"Enter a page from 1 to {TotalPages}."; return; }
+        Dialog.Close(DialogResult.Ok(page));
     }
 }
-

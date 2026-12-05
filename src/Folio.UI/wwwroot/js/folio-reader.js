@@ -364,7 +364,7 @@ class FolioReaderEngine {
     markSearch(page) { if (!page) return; for (const span of page.textLayer.querySelectorAll('span')) span.classList.toggle('folio-search-hit', !!this.currentSearchQuery && span.textContent.toLowerCase().includes(this.currentSearchQuery)); }
     clearSearch() { this.searchVersion++; this.currentSearchQuery = ''; this.searchMatches = []; this.currentSearchMatchIndex = -1; this.pages.forEach(p => this.markSearch(p)); }
     handleKeyDown(e) {
-        if (e.target.closest('input,textarea,select,[contenteditable="true"],.mud-dialog') || this.disposed) return;
+        if (e.target.closest('input,textarea,select,[contenteditable="true"],dialog,[role="menu"]') || this.disposed) return;
         const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
         if ((ctrl && ['g','d','f','k','+','=','-'].includes(key)) || ['F11','Escape'].includes(e.key) || (!ctrl && ['h'].includes(key) && window.getSelection()?.toString().trim())) {
             e.preventDefault(); this.notify('OnReaderShortcut', { key:e.key, ctrlKey:ctrl, altKey:e.altKey }); return;

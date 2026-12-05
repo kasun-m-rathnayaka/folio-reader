@@ -1,7 +1,7 @@
 @implements IDisposable
 @inject ILibraryService Library
 
-<MudDialog Class="folio-shelf-dialog">
+<FolioDialog Class="folio-shelf-dialog">
     <TitleContent><h2>Create a shelf</h2></TitleContent>
     <DialogContent>
         <p class="folio-muted">Keep related books together. You can add books from their menu.</p>
@@ -15,9 +15,9 @@
         <button class="folio-subtle-btn" @onclick="Cancel">Cancel</button>
         <button class="folio-primary-btn" type="submit" form="folio-create-shelf" disabled="@(_saving || string.IsNullOrWhiteSpace(_name))">@(_saving ? "Creating…" : "Create shelf")</button>
     </DialogActions>
-</MudDialog>
+</FolioDialog>
 @code {
-    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [CascadingParameter] private DialogReference Dialog { get; set; } = default!;
     private string _name = "";
     private ElementReference _nameInput;
     private string? _error;

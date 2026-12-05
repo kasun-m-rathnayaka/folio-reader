@@ -1,0 +1,12 @@
+@* Layout of a dialog's content. The native <dialog> element around it comes from DialogHost. *@
+<div class="folio-dialog @Class">
+    @if (TitleContent != null) { <header class="folio-dialog-title">@TitleContent</header> }
+    <div class="folio-dialog-content">@DialogContent</div>
+    @if (DialogActions != null) { <footer class="folio-dialog-actions">@DialogActions</footer> }
+</div>
+@code {
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? TitleContent { get; set; }
+    [Parameter] public RenderFragment? DialogContent { get; set; }
+    [Parameter] public RenderFragment? DialogActions { get; set; }
+}

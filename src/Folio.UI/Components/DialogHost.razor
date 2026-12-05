@@ -1,0 +1,11 @@
+@implements IDisposable
+@inject DialogService Dialogs
+@foreach (var dialog in Dialogs.Open)
+{
+    <DialogFrame @key="dialog" Dialog="dialog" />
+}
+@code {
+    protected override void OnInitialized() => Dialogs.Changed += Refresh;
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Dialogs.Changed -= Refresh;
+}

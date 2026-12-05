@@ -1,0 +1,23 @@
+@* A button that opens a menu in the browser's top layer (popover): Esc and clicks outside close it, arrow keys move
+   between items (folio-shell.js), and choosing an item closes it. *@
+<button type="button" class="@ButtonClass" popovertarget="@_id" aria-haspopup="menu" aria-label="@Label" title="@(Tooltip ?? Label)">
+    @if (Icon != null) { <Icon Svg="@Icon" Small="@SmallIcon" /> }
+    @if (Text != null) { <span>@Text</span> }
+</button>
+<div id="@_id" popover class="folio-menu @(AlignEnd ? "align-end" : "") @MenuClass" role="menu" aria-label="@Label">
+    <CascadingValue Value="_id" Name="FolioMenuId" IsFixed="true">@ChildContent</CascadingValue>
+</div>
+@code {
+    private readonly string _id = $"folio-menu-{Guid.NewGuid():N}";
+    /// <summary>Accessible name of the button and the menu.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Tooltip { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool SmallIcon { get; set; } = true;
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string ButtonClass { get; set; } = "folio-icon-button";
+    [Parameter] public string? MenuClass { get; set; }
+    /// <summary>Line the menu up with the button's right edge instead of its left edge.</summary>
+    [Parameter] public bool AlignEnd { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

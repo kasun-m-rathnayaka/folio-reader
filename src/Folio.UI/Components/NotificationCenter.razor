@@ -11,9 +11,9 @@
     {
         <section @key="item.Id" class="folio-notification-card severity-@item.Severity.ToString().ToLowerInvariant()" role="@(item.Severity == Severity.Error ? "alert" : "status")">
             <div class="folio-notification-heading">
-                <MudIcon Icon="@Icon(item.Severity)" Size="Size.Small" />
+                <Icon Svg="@Icon(item.Severity)" Small="true" />
                 <strong>@item.Title</strong>
-                <button class="folio-icon-button" aria-label="Dismiss notification" @onclick="() => Notifications.Dismiss(item.Id)"><MudIcon Icon="@Icons.Material.Filled.Close" Size="Size.Small" /></button>
+                <button class="folio-icon-button" aria-label="Dismiss notification" @onclick="() => Notifications.Dismiss(item.Id)"><Icon Svg="@Icons.Filled.Close" Small="true" /></button>
             </div>
             <p>@item.Message</p>
         </section>
@@ -25,10 +25,10 @@
     private void Refresh() => _ = InvokeAsync(StateHasChanged);
     private static string Icon(Severity severity) => severity switch
     {
-        Severity.Error => Icons.Material.Outlined.ErrorOutline,
-        Severity.Warning => Icons.Material.Outlined.WarningAmber,
-        Severity.Success => Icons.Material.Outlined.CheckCircle,
-        _ => Icons.Material.Outlined.Info
+        Severity.Error => Icons.Outlined.ErrorOutline,
+        Severity.Warning => Icons.Outlined.WarningAmber,
+        Severity.Success => Icons.Outlined.CheckCircle,
+        _ => Icons.Outlined.Info
     };
     public void Dispose() => Notifications.Changed -= Refresh;
 }

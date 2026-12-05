@@ -50,11 +50,7 @@ select { border-radius:2px; background:var(--folio-surface); border-color:var(--
 .folio-library-controls h2.folio-eyebrow { font-size:11px; font-weight:500; margin:0 0 4px; display:inline-block; margin-right:12px; }
 .folio-library-intro .folio-display { margin:6px 0 0; }
 
-/* MudBlazor dialogs, menus and toasts pick up the tokens */
-.mud-dialog { background:var(--folio-surface) !important; color:var(--folio-text) !important; border:1px solid var(--folio-hairline); border-radius:4px !important; box-shadow:0 30px 80px rgba(0,0,0,.45) !important; }
-.mud-dialog .mud-dialog-title h6, .mud-dialog .mud-dialog-title .mud-typography { font-family:var(--folio-font-display); font-size:28px; font-weight:400; }
-.folio-shelf-dialog, .folio-action-menu, .folio-notification-card, .folio-settings-group { border-radius:4px; border-color:var(--folio-hairline); }
-.mud-overlay-dark { background-color:rgba(5,5,6,.6) !important; }
+.folio-notification-card, .folio-settings-group { border-radius:4px; border-color:var(--folio-hairline); }
 
 /* ---- CSS 3D book (2D library and no-WebGL fallback) -------------------------------------------------------------- */
 .folio-cssbook { --book-h:220px; --book-w:147px; --book-d:16px; --turn:0deg; --lift:0px; width:var(--book-w); height:var(--book-h); perspective:1100px; flex-shrink:0; }

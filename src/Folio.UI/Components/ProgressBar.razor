@@ -1,0 +1,8 @@
+@* Determinate when Value (0–100) is given, otherwise an indeterminate bar. *@
+<div class="folio-progress @(Value == null ? "is-indeterminate" : "")" role="progressbar" aria-label="@Label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(Value is { } v ? Math.Round(v).ToString(System.Globalization.CultureInfo.InvariantCulture) : null)">
+    <span style="@(Value is { } value ? $"width:{Math.Clamp(value, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}%" : null)"></span>
+</div>
+@code {
+    [Parameter] public double? Value { get; set; }
+    [Parameter] public string? Label { get; set; }
+}

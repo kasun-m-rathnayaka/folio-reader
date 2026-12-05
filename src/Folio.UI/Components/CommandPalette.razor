@@ -1,83 +1,68 @@
-<MudDialog>
-    <TitleContent>
-        <div class="d-flex align-center gap-2">
-            <MudIcon Icon="@Icons.Material.Filled.Terminal" Color="Color.Primary" />
-            <MudText Typo="Typo.h6">Command Palette</MudText>
-        </div>
-    </TitleContent>
+<FolioDialog Class="folio-shelf-dialog folio-command-palette">
+    <TitleContent><h2>Reader commands</h2></TitleContent>
     <DialogContent>
-        <MudTextField @bind-Value="_searchQuery"
-                      Placeholder="Type a command... (e.g. Fit width, Go to page)"
-                      Variant="Variant.Outlined"
-                      Immediate="true"
-                      AutoFocus="true"
-                      Class="mb-3"
-                      Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Filled.Search" />
-
-        <MudList T="string" Dense="true" Style="max-height: 280px; overflow-y: auto;">
+        <div class="folio-command-search">
+            <Icon Svg="@Icons.Filled.Search" Small="true" />
+            <input @ref="_input" type="search" class="folio-input-field" aria-label="Filter commands" aria-controls="folio-command-list" placeholder="Type a command, e.g. fit width"
+                   value="@_searchQuery" @oninput="e => _searchQuery = e.Value?.ToString() ?? string.Empty" @onkeydown="Key" />
+        </div>
+        <ul id="folio-command-list" class="folio-command-list" role="listbox" aria-label="Commands">
+            @{ var index = 0; }
             @foreach (var cmd in FilteredCommands)
             {
-                <MudListItem T="string"
-                             OnClick="@(() => SelectCommand(cmd.Action))"
-                             Class="pa-2 cursor-pointer">
-                    <div class="d-flex justify-space-between align-center" style="width: 100%;">
-                        <div class="d-flex align-center gap-2">
-                            <MudIcon Icon="@cmd.Icon" Size="Size.Small" Color="Color.Primary" />
-                            <MudText Typo="Typo.body2">@cmd.Title</MudText>
-                        </div>
-                        @if (!string.IsNullOrEmpty(cmd.Shortcut))
-                        {
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Secondary">
-                                @cmd.Shortcut
-                            </MudChip>
-                        }
-                    </div>
-                </MudListItem>
+                var selected = index++ == _selected;
+                <li role="option" aria-selected="@(selected ? "true" : "false")" class="folio-command @(selected ? "is-selected" : "")" @onclick="() => SelectCommand(cmd.Action)">
+                    <Icon Svg="@cmd.Icon" Small="true" /><span>@cmd.Title</span>
+                    @if (!string.IsNullOrEmpty(cmd.Shortcut)) { <kbd>@cmd.Shortcut</kbd> }
+                </li>
             }
-        </MudList>
+        </ul>
+        @if (!FilteredCommands.Any()) { <p class="folio-muted">No command matches “@_searchQuery”.</p> }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <button type="button" class="folio-subtle-btn" @onclick="() => Dialog.Cancel()">Cancel</button>
     </DialogActions>
-</MudDialog>
-
+</FolioDialog>
 @code {
-    [CascadingParameter]
-    private IMudDialogInstance MudDialog { get; set; } = default!;
-
+    [CascadingParameter] private DialogReference Dialog { get; set; } = default!;
     private string _searchQuery = "";
+    private int _selected;
+    private ElementReference _input;
 
-    private readonly List<ReaderCommandItem> _commands = new()
-    {
-        new("Go to page...", "goto", Icons.Material.Filled.Numbers, "Ctrl+G"),
-        new("Find in book...", "find", Icons.Material.Filled.Search, "Ctrl+F"),
-        new("Fit Width", "fitwidth", Icons.Material.Filled.FitScreen, ""),
-        new("Fit Page", "fitpage", Icons.Material.Filled.CropFree, ""),
-        new("Zoom In", "zoomin", Icons.Material.Filled.Add, "Ctrl++"),
-        new("Zoom Out", "zoomout", Icons.Material.Filled.Remove, "Ctrl+-"),
-        new("Rotate 90° Clockwise", "rotate", Icons.Material.Filled.RotateRight, ""),
-        new("Toggle Continuous / Single Page", "layout", Icons.Material.Filled.ViewStream, ""),
-        new("Table of Contents", "toc", Icons.Material.Filled.MenuBook, ""),
-        new("Toggle Zen Mode", "zen", Icons.Material.Filled.Fullscreen, "F11"),
-        new("Back to Library", "back", Icons.Material.Filled.ArrowBack, "Esc")
-    };
+    private static readonly ReaderCommandItem[] Commands =
+    [
+        new("Go to page", "goto", Icons.Filled.Numbers, "Ctrl+G"),
+        new("Find in book", "find", Icons.Filled.Search, "Ctrl+F"),
+        new("Fit width", "fitwidth", Icons.Filled.FitScreen, ""),
+        new("Fit page", "fitpage", Icons.Filled.CropFree, ""),
+        new("Zoom in", "zoomin", Icons.Filled.Add, "Ctrl++"),
+        new("Zoom out", "zoomout", Icons.Filled.Remove, "Ctrl+-"),
+        new("Rotate clockwise", "rotate", Icons.Filled.RotateRight, ""),
+        new("Switch continuous / single page", "layout", Icons.Filled.ViewStream, ""),
+        new("Contents", "toc", Icons.Filled.MenuBook, ""),
+        new("Focus mode", "zen", Icons.Filled.Fullscreen, "F11"),
+        new("Back to library", "back", Icons.Filled.ArrowBack, "Esc"),
+    ];
 
     private IEnumerable<ReaderCommandItem> FilteredCommands =>
         string.IsNullOrWhiteSpace(_searchQuery)
-            ? _commands
-            : _commands.Where(c => c.Title.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+            ? Commands
+            : Commands.Where(c => c.Title.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
                                   c.Action.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase));
 
-    private void SelectCommand(string action)
+    protected override async Task OnAfterRenderAsync(bool firstRender) { if (firstRender) await _input.FocusAsync(); }
+
+    private void Key(KeyboardEventArgs e)
     {
-        MudDialog.Close(DialogResult.Ok(action));
+        var count = FilteredCommands.Count();
+        if (count == 0) return;
+        if (e.Key == "ArrowDown") _selected = (_selected + 1) % count;
+        else if (e.Key == "ArrowUp") _selected = (_selected - 1 + count) % count;
+        else if (e.Key == "Enter") SelectCommand(FilteredCommands.ElementAt(Math.Min(_selected, count - 1)).Action);
+        else _selected = 0;
     }
 
-    private void Cancel()
-    {
-        MudDialog.Cancel();
-    }
+    private void SelectCommand(string action) => Dialog.Close(DialogResult.Ok(action));
 
-    private record ReaderCommandItem(string Title, string Action, string Icon, string Shortcut);
+    private sealed record ReaderCommandItem(string Title, string Action, string Icon, string Shortcut);
 }

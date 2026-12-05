@@ -8,6 +8,7 @@ public static class FolioUIServiceCollectionExtensions
     {
         services.AddScoped<ReaderJsBridge>();
         services.AddScoped<NotificationService>();
+        services.AddScoped<DialogService>();
         services.AddScoped<FolioNavigator>();
         services.AddScoped<LibraryEvents>();
         services.AddScoped<SceneKeys>();

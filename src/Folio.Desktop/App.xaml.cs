@@ -7,7 +7,6 @@ using Folio.UI;
 using Microsoft.AspNetCore.Components.WebView.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using MudBlazor.Services;
 using Microsoft.Extensions.Logging;
 using Folio.Infrastructure.Logging;
 
@@ -46,7 +45,6 @@ public partial class App : System.Windows.Application
 #if DEBUG
                 services.AddBlazorWebViewDeveloperTools();
 #endif
-                services.AddMudServices();
                 services.AddFolioInfrastructure(options => options.RootDirectory = dataRoot);
                 services.AddFolioWindowsPlatform();
                 services.AddFolioApplication();

@@ -1,12 +1,12 @@
 @inject IAppPreferencesService Preferences
 @inject IServiceProvider Services
-@inject IDialogService Dialogs
+@inject DialogService Dialogs
 @inject NotificationService Notifications
 @inject NavigationManager Navigation
 <section class="folio-settings-page">
     <div class="folio-eyebrow">[ SETTINGS ]</div><h1 class="folio-display">Settings</h1><p class="folio-muted">A comfortable reading space, saved on this device.</p>
     <div class="folio-settings-group"><h2 class="folio-eyebrow">[ APPEARANCE ]</h2>
-        <MudSwitch T="bool" Value="@Preferences.Current.DarkMode" ValueChanged="ToggleDark" Color="Color.Primary" Label="Dark appearance" />
+        <label class="folio-switch"><input type="checkbox" role="switch" checked="@Preferences.Current.DarkMode" @onchange="e => ToggleDark(e.Value is true)" /><span class="folio-switch-track" aria-hidden="true"></span><span>Dark appearance</span></label>
         <label class="folio-settings-row">Interface text size <select aria-label="Interface text size" value="@Preferences.Current.FontScale" @onchange="SetScale"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
     </div>
     <div class="folio-settings-group"><h2 class="folio-eyebrow">[ LIBRARY ]</h2>
@@ -29,7 +29,7 @@
                 <BracketButton Label="EXPORT BACKUP" Disabled="@_busy" OnClick="ExportBackup" />
                 <BracketButton Label="RESTORE FROM BACKUP" Plus="false" Disabled="@_busy" OnClick="ImportBackup" />
             </div>
-            @if (_busy) { <MudProgressLinear Color="Color.Primary" Value="@(_progress * 100)" aria-label="Backup progress" /> }
+            @if (_busy) { <ProgressBar Value="@(_progress * 100)" Label="Backup progress" /> }
         </div>
     }
     <div class="folio-settings-group"><h2 class="folio-eyebrow">[ SHORTCUTS ]</h2><dl class="folio-shortcuts">

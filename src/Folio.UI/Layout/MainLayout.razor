@@ -7,15 +7,12 @@
 @inject IFilePickerService FilePicker
 @inject IJSRuntime JS
 @inject NotificationService Notifications
-@inject IDialogService Dialogs
+@inject DialogService Dialogs
 @inject ImportInbox Inbox
 @inject NavigationManager Navigation
 @inject FolioNavigator Navigator
 @inject LibraryEvents Events
 
-<MudThemeProvider Theme="_theme" IsDarkMode="@Preferences.Current.DarkMode" />
-<MudPopoverProvider />
-<MudDialogProvider />
 <div class="folio-app" data-theme="@(Preferences.Current.DarkMode ? "dark" : "light")">
     <div class="folio-library-shell @(Preferences.Current.SidebarCollapsed ? "sidebar-collapsed" : "") @(_inReader ? "is-covered" : "")" inert="@_inReader">
         <button type="button" class="folio-skip-link" @onclick="SkipToContent">Skip to content</button>
@@ -25,40 +22,40 @@
             </button>
             <nav aria-label="Library">
             <div class="folio-nav-section">[ WORKSPACE ]</div>
-            <button class="folio-nav-link @Active(_route.Home || (_route.Shelf && _route.ShelfId == null && _route.Status == null))" aria-current="@Current(_route.Home)" @onclick="() => Go(FolioRoutes.Home)" title="Library"><MudIcon Icon="@Icons.Material.Outlined.LocalLibrary" /><span>Library</span><small>@_counts.All</small></button>
+            <button class="folio-nav-link @Active(_route.Home || (_route.Shelf && _route.ShelfId == null && _route.Status == null))" aria-current="@Current(_route.Home)" @onclick="() => Go(FolioRoutes.Home)" title="Library"><Icon Svg="@Icons.Outlined.LocalLibrary" /><span>Library</span><small>@_counts.All</small></button>
             <div class="folio-nav-section">[ READING ]</div>
-            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Reading)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Reading))" title="Currently reading"><MudIcon Icon="@Icons.Material.Outlined.AutoStories" /><span>Currently reading</span><small>@_counts.Reading</small></button>
-            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.WantToRead)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.WantToRead))" title="Want to read"><MudIcon Icon="@Icons.Material.Outlined.BookmarkBorder" /><span>Want to read</span><small>@_counts.WantToRead</small></button>
-            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Finished)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Finished))" title="Finished"><MudIcon Icon="@Icons.Material.Outlined.CheckCircle" /><span>Finished</span><small>@_counts.Finished</small></button>
-            <div class="folio-nav-section folio-shelves-heading"><span>[ SHELVES ]</span><div class="folio-shelf-actions"><button aria-label="Manage shelves" title="Manage shelves" @onclick="ManageShelves"><MudIcon Icon="@Icons.Material.Outlined.Tune" Size="Size.Small" /></button><button aria-label="Create shelf" title="Create shelf" @onclick="CreateShelf"><MudIcon Icon="@Icons.Material.Filled.Add" Size="Size.Small" /></button></div></div>
+            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Reading)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Reading))" title="Currently reading"><Icon Svg="@Icons.Outlined.AutoStories" /><span>Currently reading</span><small>@_counts.Reading</small></button>
+            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.WantToRead)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.WantToRead))" title="Want to read"><Icon Svg="@Icons.Outlined.BookmarkBorder" /><span>Want to read</span><small>@_counts.WantToRead</small></button>
+            <button class="folio-nav-link @Active(_route.Status == ReadingStatus.Finished)" @onclick="() => Go(FolioRoutes.Shelf(status: ReadingStatus.Finished))" title="Finished"><Icon Svg="@Icons.Outlined.CheckCircle" /><span>Finished</span><small>@_counts.Finished</small></button>
+            <div class="folio-nav-section folio-shelves-heading"><span>[ SHELVES ]</span><div class="folio-shelf-actions"><button aria-label="Manage shelves" title="Manage shelves" @onclick="ManageShelves"><Icon Svg="@Icons.Outlined.Tune" Small="true" /></button><button aria-label="Create shelf" title="Create shelf" @onclick="CreateShelf"><Icon Svg="@Icons.Filled.Add" Small="true" /></button></div></div>
             <div class="folio-shelves-list" role="region" aria-label="Shelves" tabindex="0">
                 @for (var i = 0; i < _shelves.Count; i++)
                 {
                     var shelf = _shelves[i]; var number = i + 1;
-                    <button class="folio-nav-link @Active(_route.ShelfId == shelf.Id)" aria-current="@Current(_route.ShelfId == shelf.Id)" @onclick="() => Go(FolioRoutes.Shelf(shelf.Id))" title="@shelf.Name"><MudIcon Icon="@Icons.Material.Outlined.Folder" /><span>@shelf.Name</span>@if (number <= 9) { <small class="folio-mono" aria-hidden="true">@number</small> }</button>
+                    <button class="folio-nav-link @Active(_route.ShelfId == shelf.Id)" aria-current="@Current(_route.ShelfId == shelf.Id)" @onclick="() => Go(FolioRoutes.Shelf(shelf.Id))" title="@shelf.Name"><Icon Svg="@Icons.Outlined.Folder" /><span>@shelf.Name</span>@if (number <= 9) { <small class="folio-mono" aria-hidden="true">@number</small> }</button>
                 }
                 @if (_shelves.Count == 0) { <p class="folio-sidebar-hint">Create a shelf to organize your books.</p> }
             </div>
             </nav>
             <div class="folio-sidebar-bottom">
-                <button class="folio-nav-link @Active(_route.Trash)" aria-current="@Current(_route.Trash)" @onclick="() => Go(FolioRoutes.Trash)" title="Trash"><MudIcon Icon="@Icons.Material.Outlined.Delete" /><span>Trash</span><small>@_counts.Trash</small></button>
-                <button class="folio-nav-link @Active(_route.Settings)" aria-current="@Current(_route.Settings)" @onclick="() => Go(FolioRoutes.Settings)" title="Settings"><MudIcon Icon="@Icons.Material.Outlined.Settings" /><span>Settings</span></button>
+                <button class="folio-nav-link @Active(_route.Trash)" aria-current="@Current(_route.Trash)" @onclick="() => Go(FolioRoutes.Trash)" title="Trash"><Icon Svg="@Icons.Outlined.Delete" /><span>Trash</span><small>@_counts.Trash</small></button>
+                <button class="folio-nav-link @Active(_route.Settings)" aria-current="@Current(_route.Settings)" @onclick="() => Go(FolioRoutes.Settings)" title="Settings"><Icon Svg="@Icons.Outlined.Settings" /><span>Settings</span></button>
             </div>
         </aside>
         <section class="folio-shell-main">
             <header class="folio-app-header">
-                <button class="folio-icon-button" @onclick="ToggleSidebar" aria-label="Toggle sidebar"><MudIcon Icon="@Icons.Material.Outlined.Menu" /></button>
+                <button class="folio-icon-button" @onclick="ToggleSidebar" aria-label="Toggle sidebar"><Icon Svg="@Icons.Outlined.Menu" /></button>
                 <span class="folio-header-context folio-mono">[ @HeaderTitle.ToUpperInvariant() ]</span>
                 @if (!_route.Settings)
                 {
-                <label class="folio-global-search"><MudIcon Icon="@Icons.Material.Outlined.Search" Size="Size.Small" />
+                <label class="folio-global-search"><Icon Svg="@Icons.Outlined.Search" Small="true" />
                     <input id="folio-library-search" type="search" aria-label="Search library" placeholder="Search library… Enter for PDF text" value="@_search" @oninput="SearchInput" @onkeydown="SearchKey" /><kbd>Ctrl K</kbd>
                 </label>
                 }
                 else { <span class="folio-header-spacer"></span> }
-                <button class="folio-icon-button" @onclick="ToggleTheme" aria-label="Toggle light and dark theme"><MudIcon Icon="@(Preferences.Current.DarkMode ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)" Size="Size.Small" /></button>
+                <button class="folio-icon-button" @onclick="ToggleTheme" aria-label="Toggle light and dark theme"><Icon Svg="@(Preferences.Current.DarkMode ? Icons.Outlined.LightMode : Icons.Outlined.DarkMode)" Small="true" /></button>
                 <BracketButton Label="ADD BOOKS" Class="folio-add-books" AriaLabel="Add books" OnClick="ImportBooks" Disabled="@_importing" />
-                <button class="folio-icon-button" title="Import folder" aria-label="Import folder" @onclick="ImportFolder" disabled="@_importing"><MudIcon Icon="@Icons.Material.Outlined.CreateNewFolder" /></button>
+                <button class="folio-icon-button" title="Import folder" aria-label="Import folder" @onclick="ImportFolder" disabled="@_importing"><Icon Svg="@Icons.Outlined.CreateNewFolder" /></button>
             </header>
             <main id="folio-main" class="folio-page-body" tabindex="-1">
                 @if (!_inReader) { <CascadingValue Value="this" IsFixed="true">@Body</CascadingValue> }
@@ -70,16 +67,17 @@
     @if (_importing || _importResults.Count > 0)
     {
         <section class="folio-notification-card folio-import-panel" aria-live="polite">
-            <div class="folio-notification-heading"><MudIcon Icon="@(_importResults.Any(r => r.Error != null) ? Icons.Material.Outlined.ErrorOutline : Icons.Material.Outlined.Info)" Size="Size.Small" /><strong>@(_importing ? "Importing books" : _importCancelled ? "Import stopped" : _importResults.Any(r => r.Error != null) ? "Import finished with issues" : "Import complete")</strong>
+            <div class="folio-notification-heading"><Icon Svg="@(_importResults.Any(r => r.Error != null) ? Icons.Outlined.ErrorOutline : Icons.Outlined.Info)" Small="true" /><strong>@(_importing ? "Importing books" : _importCancelled ? "Import stopped" : _importResults.Any(r => r.Error != null) ? "Import finished with issues" : "Import complete")</strong>
                 @if (_importing) { <button class="folio-subtle-btn" @onclick="() => _importCancellation?.Cancel()">Cancel</button> }
-                else { <button class="folio-icon-button" aria-label="Dismiss import results" @onclick="() => _importResults.Clear()"><MudIcon Icon="@Icons.Material.Filled.Close" Size="Size.Small" /></button> }
+                else { <button class="folio-icon-button" aria-label="Dismiss import results" @onclick="() => _importResults.Clear()"><Icon Svg="@Icons.Filled.Close" Small="true" /></button> }
             </div>
-            @if (_importing) { <MudProgressLinear Color="Color.Primary" Value="@(_importProgress * 100)" /> }
+            @if (_importing) { <ProgressBar Value="@(_importProgress * 100)" Label="Import progress" /> }
             else { <p>@_importResults.Count(r => r.Error == null && r.IsNew) added · @_importResults.Count(r => r.Error != null) failed</p> }
             @foreach (var result in _importResults) { <div class="folio-import-result"><span>@result.Book.Title</span><small class="@(result.Error != null ? "folio-error-text" : "")">@(result.Error ?? (result.IsNew ? "Added to library" : "Already in library"))</small></div> }
         </section>
     }
     </NotificationCenter>
+    <DialogHost />
 </div>
 @code {
     private string _search = "";
@@ -91,18 +89,6 @@
     private double _importProgress;
     private CancellationTokenSource? _importCancellation;
     private readonly List<ImportResult> _importResults = [];
-    private readonly MudTheme _theme = new()
-    {
-        PaletteDark = new() { Primary = "#EDEBE6", PrimaryContrastText = "#0B0B0C", Secondary = "#9A968E", SecondaryContrastText = "#0B0B0C", Background = "#0B0B0C", Surface = "#151517", TextPrimary = "#EDEBE6", TextSecondary = "#9A968E", DrawerBackground = "#101012", LinesDefault = "rgba(237,235,230,0.14)", ActionDefault = "#C9C5BD", AppbarBackground = "#0B0B0C" },
-        PaletteLight = new() { Primary = "#1A1917", PrimaryContrastText = "#FBF9F4", Secondary = "#5E5A53", Background = "#F3F0E8", Surface = "#FBF9F4", TextPrimary = "#1A1917", TextSecondary = "#5E5A53", LinesDefault = "rgba(26,25,23,0.14)", ActionDefault = "#5E5A53", AppbarBackground = "#F3F0E8" },
-        Typography = new()
-        {
-            Default = new DefaultTypography { FontFamily = ["Inter", "Segoe UI", "system-ui", "sans-serif"] },
-            H6 = new H6Typography { FontFamily = ["Instrument Serif", "Georgia", "serif"], FontSize = "1.6rem", FontWeight = "400" },
-        },
-        LayoutProperties = new() { DefaultBorderRadius = "6px" }
-    };
-
     /// <summary>The current address, parsed for the sidebar and header.</summary>
     private sealed record RouteInfo(bool Home = false, bool Shelf = false, Guid? ShelfId = null, ReadingStatus? Status = null, bool Trash = false, bool Settings = false, bool Search = false, bool Book = false, string? Query = null);
     private static RouteInfo Parse(string relative)

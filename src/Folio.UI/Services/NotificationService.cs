@@ -1,6 +1,6 @@
-using MudBlazor;
-
 namespace Folio.UI.Services;
+
+public enum Severity { Normal, Info, Success, Warning, Error }
 
 public record AppNotification(Guid Id, string Message, Severity Severity, string Title);
 
@@ -29,7 +29,7 @@ public sealed class NotificationService : IDisposable
             if (_items.Count > 5) _items.RemoveAt(0);
         }
         Changed?.Invoke();
-        if (severity is Severity.Success or Severity.Info or Severity.Normal) _ = DismissLater(item.Id, _lifetime.Token);
+        if (severity is Severity.Success or Severity.Info or Severity.Normal && !_lifetime.IsCancellationRequested) _ = DismissLater(item.Id, _lifetime.Token);
     }
 
     public void Dismiss(Guid id) { lock (_sync) _items.RemoveAll(item => item.Id == id); Changed?.Invoke(); }
@@ -39,5 +39,5 @@ public sealed class NotificationService : IDisposable
         try { await Task.Delay(TimeSpan.FromSeconds(8), ct); Dismiss(id); }
         catch (OperationCanceledException) { }
     }
-    public void Dispose() { _lifetime.Cancel(); _lifetime.Dispose(); }
+    public void Dispose() => _lifetime.Cancel();
 }

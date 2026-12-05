@@ -1,35 +1,22 @@
 @using Folio.Application.Reading.DTOs
 
-<div class="mb-1">
-    <div class="d-flex align-center folio-toc-item @(CurrentPageIndex == Node.PageIndex ? "active" : "")"
-         @onclick="@(() => OnSelectPage.InvokeAsync(Node.PageIndex))">
+<div class="folio-toc-node">
+    <div class="folio-toc-item @(CurrentPageIndex == Node.PageIndex ? "active" : "")">
         @if (Node.Children.Count > 0)
         {
-            <MudIconButton Icon="@(_isExpanded ? Icons.Material.Filled.KeyboardArrowDown : Icons.Material.Filled.KeyboardArrowRight)"
-                           Size="Size.Small"
-                           Class="pa-0 mr-1"
-                           OnClick="@ToggleExpand" />
+            <button type="button" class="folio-toc-toggle" aria-expanded="@_isExpanded" aria-label="@(_isExpanded ? $"Collapse {Node.Title}" : $"Expand {Node.Title}")" title="@(_isExpanded ? "Collapse" : "Expand")" @onclick="ToggleExpand"><Icon Svg="@(_isExpanded ? Icons.Filled.KeyboardArrowDown : Icons.Filled.KeyboardArrowRight)" Small="true" /></button>
         }
-        else
-        {
-            <span style="display: inline-block; width: 24px;"></span>
-        }
-        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">
-            @Node.Title
-        </span>
-        <span class="text-caption ml-2" style="opacity: 0.6;">
-            p.@(Node.PageIndex + 1)
-        </span>
+        else { <span class="folio-toc-spacer" aria-hidden="true"></span> }
+        <button type="button" class="folio-toc-link" aria-current="@(CurrentPageIndex == Node.PageIndex ? "location" : null)" @onclick="() => OnSelectPage.InvokeAsync(Node.PageIndex)">
+            <span class="folio-toc-title">@Node.Title</span><span class="folio-toc-page">p. @(Node.PageIndex + 1)</span>
+        </button>
     </div>
-
     @if (_isExpanded && Node.Children.Count > 0)
     {
-        <div class="pl-3">
+        <div class="folio-toc-children">
             @foreach (var child in Node.Children)
             {
-                <OutlineItem Node="@child"
-                             CurrentPageIndex="@CurrentPageIndex"
-                             OnSelectPage="@OnSelectPage" />
+                <OutlineItem Node="@child" CurrentPageIndex="@CurrentPageIndex" OnSelectPage="@OnSelectPage" />
             }
         </div>
     }

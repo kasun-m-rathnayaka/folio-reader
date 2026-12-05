@@ -1,0 +1,28 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+<dialog @ref="_element" class="folio-dialog-frame width-@Dialog.Options.MaxWidth.ToString().ToLowerInvariant() @(Dialog.Options.FullWidth ? "full-width" : "")" aria-label="@Dialog.Title" @onclick="Dialog.Cancel">
+    <div class="folio-dialog-surface" @onclick:stopPropagation>
+        <CascadingValue Value="Dialog" IsFixed="true"><DynamicComponent Type="Dialog.ComponentType" Parameters="Dialog.Parameters" /></CascadingValue>
+    </div>
+</dialog>
+@code {
+    [Parameter, EditorRequired] public DialogReference Dialog { get; set; } = default!;
+    private ElementReference _element;
+    private DotNetObjectReference<DialogFrame>? _self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        try { await JS.InvokeVoidAsync("folioShell.showDialog", _element, _self); } catch (JSException) { } catch (JSDisconnectedException) { }
+    }
+
+    /// <summary>Esc (the dialog's cancel event) closes the dialog through the service, never natively.</summary>
+    [JSInvokable] public void OnDialogCancel() => Dialog.Cancel();
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("folioShell.restoreDialogFocus"); } catch (JSException) { } catch (JSDisconnectedException) { } catch (ObjectDisposedException) { }
+        _self?.Dispose();
+    }
+}

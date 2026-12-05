@@ -1,42 +1,12 @@
-<div class="folio-find-bar">
-    <MudIcon Icon="@Icons.Material.Filled.Search" Size="Size.Small" Color="Color.Primary" />
-    <input type="text"
-           style="border: none; outline: none; background: transparent; font-size: 13px; width: 180px;"
-           placeholder="Find in book... (Ctrl+F)"
-           value="@Query"
-           @oninput="HandleInput"
-           @onkeydown="HandleKeyDown"
-           autofocus />
-
-    @if (TotalMatches > 0)
-    {
-        <MudText Typo="Typo.caption" Class="mx-1" Style="white-space: nowrap;">
-            @(CurrentMatch) of @(TotalMatches)
-        </MudText>
-    }
-    else if (!string.IsNullOrWhiteSpace(Query))
-    {
-        <MudText Typo="Typo.caption" Color="Color.Error" Class="mx-1" Style="white-space: nowrap;">
-            0 matches
-        </MudText>
-    }
-
-    <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowUp"
-                   Size="Size.Small"
-                   OnClick="@(() => OnFindPrevious.InvokeAsync())"
-                   Disabled="@(TotalMatches == 0)"
-                   title="Previous match (Shift+F3)" />
-
-    <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowDown"
-                   Size="Size.Small"
-                   OnClick="@(() => OnFindNext.InvokeAsync())"
-                   Disabled="@(TotalMatches == 0)"
-                   title="Next match (F3 / Enter)" />
-
-    <MudIconButton Icon="@Icons.Material.Filled.Close"
-                   Size="Size.Small"
-                   OnClick="@(() => OnClose.InvokeAsync())"
-                   title="Close (Esc)" />
+<div class="folio-find-bar" role="search">
+    <Icon Svg="@Icons.Filled.Search" Small="true" />
+    <input type="search" class="folio-find-input" aria-label="Find in book" placeholder="Find in book"
+           value="@Query" @oninput="HandleInput" @onkeydown="HandleKeyDown" autofocus />
+    @if (TotalMatches > 0) { <span class="folio-find-count" role="status">@CurrentMatch of @TotalMatches</span> }
+    else if (!string.IsNullOrWhiteSpace(Query)) { <span class="folio-find-count is-empty" role="status">No matches</span> }
+    <button type="button" class="folio-icon-button" aria-label="Previous match" title="Previous match (Shift+Enter)" disabled="@(TotalMatches == 0)" @onclick="() => OnFindPrevious.InvokeAsync()"><Icon Svg="@Icons.Filled.KeyboardArrowUp" Small="true" /></button>
+    <button type="button" class="folio-icon-button" aria-label="Next match" title="Next match (Enter)" disabled="@(TotalMatches == 0)" @onclick="() => OnFindNext.InvokeAsync()"><Icon Svg="@Icons.Filled.KeyboardArrowDown" Small="true" /></button>
+    <button type="button" class="folio-icon-button" aria-label="Close find" title="Close (Esc)" @onclick="() => OnClose.InvokeAsync()"><Icon Svg="@Icons.Filled.Close" Small="true" /></button>
 </div>
 
 @code {

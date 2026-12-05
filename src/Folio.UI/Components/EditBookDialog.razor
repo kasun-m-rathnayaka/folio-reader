@@ -1,5 +1,5 @@
 @inject ILibraryService Library
-<MudDialog Class="folio-shelf-dialog folio-book-details-dialog">
+<FolioDialog Class="folio-shelf-dialog folio-book-details-dialog">
     <TitleContent><h2>Book details</h2></TitleContent>
     <DialogContent>
         <p class="folio-muted">Update this book's details and choose where it belongs.</p>
@@ -30,9 +30,9 @@
         <button class="folio-subtle-btn" @onclick="() => Dialog.Cancel()" disabled="@_saving">Cancel</button>
         <button class="folio-primary-btn" type="submit" form="folio-edit-book" disabled="@(_saving || _loading || _loadFailed || string.IsNullOrWhiteSpace(_title))">@(_saving ? "Saving…" : "Save changes")</button>
     </DialogActions>
-</MudDialog>
+</FolioDialog>
 @code {
-    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [CascadingParameter] private DialogReference Dialog { get; set; } = default!;
     [Parameter] public Book Book { get; set; } = default!;
     private string _title = ""; private string? _author, _error; private bool _saving, _loadFailed, _focused, _loading = true;
     private ElementReference _titleInput;

@@ -1,6 +1,6 @@
 @inject ILibraryService Library
-@inject IDialogService Dialogs
-<MudDialog Class="folio-shelf-dialog">
+@inject DialogService Dialogs
+<FolioDialog Class="folio-shelf-dialog">
     <TitleContent><h2>Manage shelves</h2></TitleContent>
     <DialogContent>
         <p class="folio-muted">Rename shelves or move them into your preferred order. Deleting a shelf keeps its books.</p>
@@ -11,9 +11,9 @@
                 <div class="folio-manage-shelf" @key="shelf.Id">
                     <input class="folio-input-field" aria-label="@($"Name for {shelf.Name}")" maxlength="100" @bind="shelf.Name" @bind:event="oninput" disabled="@_busy" />
                     <button class="folio-subtle-btn" disabled="@_busy" @onclick="() => Rename(shelf)">Save</button>
-                    <button class="folio-icon-button" title="Move up" aria-label="Move shelf up" disabled="@(_busy || index == 0)" @onclick="() => Move(shelf, -1)"><MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" /></button>
-                    <button class="folio-icon-button" title="Move down" aria-label="Move shelf down" disabled="@(_busy || index == _shelves.Count - 1)" @onclick="() => Move(shelf, 1)"><MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" /></button>
-                    <button class="folio-icon-button" title="Delete shelf" aria-label="Delete shelf" disabled="@_busy" @onclick="() => Delete(shelf)"><MudIcon Icon="@Icons.Material.Outlined.Delete" /></button>
+                    <button class="folio-icon-button" title="Move up" aria-label="Move shelf up" disabled="@(_busy || index == 0)" @onclick="() => Move(shelf, -1)"><Icon Svg="@Icons.Filled.KeyboardArrowUp" /></button>
+                    <button class="folio-icon-button" title="Move down" aria-label="Move shelf down" disabled="@(_busy || index == _shelves.Count - 1)" @onclick="() => Move(shelf, 1)"><Icon Svg="@Icons.Filled.KeyboardArrowDown" /></button>
+                    <button class="folio-icon-button" title="Delete shelf" aria-label="Delete shelf" disabled="@_busy" @onclick="() => Delete(shelf)"><Icon Svg="@Icons.Outlined.Delete" /></button>
                 </div>
             }
         </div>
@@ -21,9 +21,9 @@
         <p class="folio-error-text" role="alert">@_error</p>
     </DialogContent>
     <DialogActions><button class="folio-primary-btn" disabled="@_busy" @onclick="() => Dialog.Close(DialogResult.Ok(true))">Done</button></DialogActions>
-</MudDialog>
+</FolioDialog>
 @code {
-    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [CascadingParameter] private DialogReference Dialog { get; set; } = default!;
     private IReadOnlyList<Shelf> _shelves = [];
     private bool _busy; private string? _error;
     protected override async Task OnInitializedAsync() => await Refresh();

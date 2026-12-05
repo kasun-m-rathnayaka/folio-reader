@@ -1,5 +1,4 @@
 using Folio.UI.Services;
-using MudBlazor;
 
 namespace Folio.Desktop.Tests;
 
