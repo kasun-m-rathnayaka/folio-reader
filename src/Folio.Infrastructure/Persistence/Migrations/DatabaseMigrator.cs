@@ -12,7 +12,7 @@ public record MigrationStep(int Version, string Name, Func<DbConnection, DbTrans
 /// </summary>
 public class DatabaseMigrator : IDatabaseMigrator
 {
-    public const int LatestVersion = 5;
+    public const int LatestVersion = 6;
     private readonly FolioDbContext _context;
     private readonly IFileStore _fileStore;
     private readonly IReadOnlyList<MigrationStep> _migrations;
@@ -165,6 +165,23 @@ public class DatabaseMigrator : IDatabaseMigrator
             );";
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
+
+    /// <summary>The page-text index: an FTS5 table over DocumentPages.Text, kept in step by triggers.</summary>
+    internal const string FullTextIndexSql = """
+        CREATE VIRTUAL TABLE IF NOT EXISTS DocumentPagesFts USING fts5(
+            Text, content='DocumentPages', content_rowid='Id', tokenize='unicode61 remove_diacritics 2');
+        CREATE TRIGGER IF NOT EXISTS DocumentPages_FtsInsert AFTER INSERT ON DocumentPages BEGIN
+            INSERT INTO DocumentPagesFts (rowid, Text) VALUES (new.Id, new.Text);
+        END;
+        CREATE TRIGGER IF NOT EXISTS DocumentPages_FtsDelete AFTER DELETE ON DocumentPages BEGIN
+            INSERT INTO DocumentPagesFts (DocumentPagesFts, rowid, Text) VALUES ('delete', old.Id, old.Text);
+        END;
+        CREATE TRIGGER IF NOT EXISTS DocumentPages_FtsUpdate AFTER UPDATE OF Text ON DocumentPages BEGIN
+            INSERT INTO DocumentPagesFts (DocumentPagesFts, rowid, Text) VALUES ('delete', old.Id, old.Text);
+            INSERT INTO DocumentPagesFts (rowid, Text) VALUES (new.Id, new.Text);
+        END;
+        INSERT INTO DocumentPagesFts (DocumentPagesFts) VALUES ('rebuild');
+        """;
 
     private static IReadOnlyList<MigrationStep> BuildMigrations()
     {
@@ -401,6 +418,41 @@ public class DatabaseMigrator : IDatabaseMigrator
                         FOREIGN KEY (BookId) REFERENCES Books(Id) ON DELETE CASCADE);
                     """;
                 await cmd.ExecuteNonQueryAsync();
+            }),
+            new MigrationStep(6, "006_FullTextIndex", async (connection, transaction) =>
+            {
+                // A stable INTEGER PRIMARY KEY for the full-text index to point at: the implicit rowid of the old table
+                // could change on VACUUM, which would leave an external-content index pointing at the wrong pages.
+                await using (var cmd = connection.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = """
+                        CREATE TABLE DocumentPages_v6 (
+                            Id INTEGER PRIMARY KEY,
+                            BookId TEXT NOT NULL, PageIndex INTEGER NOT NULL,
+                            Text TEXT NOT NULL, WordsJson TEXT NOT NULL, IsOcr INTEGER NOT NULL,
+                            UNIQUE (BookId, PageIndex),
+                            FOREIGN KEY (BookId) REFERENCES Books(Id) ON DELETE CASCADE);
+                        INSERT INTO DocumentPages_v6 (BookId, PageIndex, Text, WordsJson, IsOcr)
+                            SELECT BookId, PageIndex, Text, WordsJson, IsOcr FROM DocumentPages ORDER BY BookId, PageIndex;
+                        DROP TABLE DocumentPages;
+                        ALTER TABLE DocumentPages_v6 RENAME TO DocumentPages;
+                        """;
+                    await cmd.ExecuteNonQueryAsync();
+                }
+                await using (var probe = connection.CreateCommand())
+                {
+                    probe.Transaction = transaction;
+                    probe.CommandText = "SELECT sqlite_compileoption_used('ENABLE_FTS5');";
+                    // Without FTS5 the library still works: search falls back to scanning page text.
+                    if (Convert.ToInt64(await probe.ExecuteScalarAsync()) != 1) return;
+                }
+                await using (var cmd = connection.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = FullTextIndexSql;
+                    await cmd.ExecuteNonQueryAsync();
+                }
             })
         };
     }
