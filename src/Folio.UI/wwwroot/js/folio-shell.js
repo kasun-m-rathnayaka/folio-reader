@@ -2,10 +2,11 @@ window.folioShell = {
     applyPreferences(preferences) {
         const root = document.documentElement;
         root.dataset.theme = preferences.darkMode ? 'dark' : 'light';
-        root.style.setProperty('--folio-font-scale', preferences.fontScale || 1);
         this.motionPreference = preferences.motion || 'system';
         this.applyMotion();
         window.chrome?.webview?.postMessage({ kind: 'theme-changed', darkMode: !!preferences.darkMode });
+        // The window scales itself (WebView2 zoom factor), so text, icons and covers stay in proportion and layout stays exact.
+        window.chrome?.webview?.postMessage({ kind: 'ui-scale', scale: preferences.uiScale || 1 });
     },
     // SET-1: Full, Reduced or Off; "system" follows prefers-reduced-motion and keeps following it.
     applyMotion() {

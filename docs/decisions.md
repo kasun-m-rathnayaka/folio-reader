@@ -32,6 +32,10 @@ stutter and freeze. It is removed; this entry replaces its spec, progress and de
 - **Zoom:** WebView2's own zoom (touchpad pinch, Ctrl+wheel, Ctrl +/-) is off and reset to 100 % at start-up, because it
   scaled the entire window. In the reader, pinch and Ctrl+wheel zoom the page (25–400 %); text size is a Setting.
 - **Reader toolbar:** a three-column grid keeps the page navigator centred; the title is clipped with an ellipsis.
+- **Compact interface:** Folio draws at 85 % of its design size (`UiScale.Base`), applied as WebView2's zoom factor so text,
+  icons and covers scale together and layout stays exact. Settings → Interface text size multiplies it (100 % = the compact
+  default). The earlier CSS `zoom` approach is gone: in current Chromium it mis-sized the app box. Smallest text is 13 px before
+  scaling (about 11 px on screen), replacing the 12 px minimum. The window title is just "Folio".
 - **PDF.js:** character maps, standard fonts, ICC profiles and the WebAssembly image decoders are vendored from the
   pinned `pdfjs-dist` (`npm run vendor:pdfjs`); the scripting sandbox and no-wasm fallbacks are left out. Only the
   text-layer rules of `pdf_viewer.css` are kept (4 KB instead of 168 KB).

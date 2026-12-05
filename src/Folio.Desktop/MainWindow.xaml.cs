@@ -74,6 +74,11 @@ public partial class MainWindow : Window
                         {
                             Services.WindowTheme.Apply(this, darkMode.GetBoolean());
                         }
+                        if (Services.WebMessageKinds.Is(payload.RootElement, "ui-scale") &&
+                            payload.RootElement.TryGetProperty("scale", out var scale) && scale.ValueKind == JsonValueKind.Number)
+                        {
+                            e.WebView.ZoomFactor = Math.Clamp(scale.GetDouble(), 0.5, 3.0);
+                        }
                         if (payload.RootElement.ValueKind == JsonValueKind.Object &&
                             payload.RootElement.TryGetProperty("kind", out var kind) && kind.GetString() == "reader-error")
                         {
@@ -100,7 +105,7 @@ public partial class MainWindow : Window
                 // Settings has a text-size option. A zoom saved in the profile by an earlier run is cleared too.
                 e.WebView.CoreWebView2.Settings.IsZoomControlEnabled = false;
                 e.WebView.CoreWebView2.Settings.IsPinchZoomEnabled = false;
-                e.WebView.ZoomFactor = 1.0;
+                e.WebView.ZoomFactor = Folio.UI.Services.UiScale.Base; // the saved text-size preference arrives as a 'ui-scale' message
 
                 e.WebView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = false;
                 e.WebView.CoreWebView2.Settings.IsGeneralAutofillEnabled = false;

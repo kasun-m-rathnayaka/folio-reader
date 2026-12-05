@@ -194,7 +194,7 @@
         var p = Preferences.Current;
         await JS.InvokeVoidAsync("folioShell.applyPreferences", new
         {
-            darkMode = p.DarkMode, fontScale = p.FontScale,
+            darkMode = p.DarkMode, uiScale = UiScale.Effective(p.FontScale),
             motion = p.Motion.ToString().ToLowerInvariant(),
         });
         StateHasChanged();

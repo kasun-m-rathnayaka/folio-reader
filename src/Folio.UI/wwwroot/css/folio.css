@@ -14,7 +14,7 @@
   --folio-focus:var(--folio-accent);
   --folio-shadow:0 10px 32px rgba(0,0,0,.4);
   --folio-font:'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; /* the only typeface */
-  --folio-radius:8px; --folio-font-scale:1;
+  --folio-radius:8px;
   color-scheme:dark;
 }
 :root[data-theme="light"], [data-theme="light"] {
@@ -47,10 +47,10 @@ p { margin:0 0 12px; line-height:1.55; }
 ::-webkit-scrollbar-track { background:transparent; }
 .folio-display { font-weight:600; letter-spacing:-.02em; line-height:1.1; }
 h1.folio-display { font-size:clamp(32px, 3.6vw, 44px); margin:0 0 6px; }
-.folio-eyebrow { font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--folio-text-muted); margin:0 0 6px; }
+.folio-eyebrow { font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--folio-text-muted); margin:0 0 6px; }
 .folio-muted { color:var(--folio-text-muted); }
 .folio-error-text { color:var(--folio-danger); }
-kbd { font-family:inherit; font-size:12px; line-height:1.4; white-space:nowrap; padding:1px 5px; border:1px solid var(--folio-hairline); border-radius:4px; color:var(--folio-text-muted); background:transparent; }
+kbd { font-family:inherit; font-size:13px; line-height:1.4; white-space:nowrap; padding:1px 5px; border:1px solid var(--folio-hairline); border-radius:4px; color:var(--folio-text-muted); background:transparent; }
 .folio-skip-link { position:absolute; left:12px; top:-60px; z-index:2000; padding:8px 12px; background:var(--folio-surface); color:var(--folio-text); border:1px solid var(--folio-border-control); border-radius:var(--folio-radius); }
 .folio-skip-link:focus { top:12px; }
 .folio-icon { display:inline-block; width:20px; height:20px; flex-shrink:0; vertical-align:middle; }
@@ -164,7 +164,7 @@ input[type="checkbox"], input[type="radio"] { accent-color:var(--folio-accent); 
 .folio-import-panel { max-height:330px; overflow:auto; }
 .folio-import-result { display:flex; flex-direction:column; gap:2px; padding:8px 0; border-bottom:1px solid var(--folio-hairline); font-size:13px; }
 .folio-import-result:last-child { border-bottom:0; }
-.folio-import-result small { color:var(--folio-text-muted); font-size:12px; }
+.folio-import-result small { color:var(--folio-text-muted); font-size:13px; }
 .folio-import-result small.folio-error-text { color:var(--folio-danger); }
 .folio-drop-active::after { content:'Drop PDFs or folders to add them'; position:fixed; inset:16px; z-index:2000; display:grid; place-items:center; color:var(--folio-text); background:var(--folio-surface); opacity:.96; border:2px dashed var(--folio-accent); border-radius:16px; font-size:24px; pointer-events:none; }
 

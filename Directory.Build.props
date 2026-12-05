@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Company>Folio</Company>
-    <Product>Folio PDF Reader</Product>
+    <Product>Folio</Product>
     <Copyright>Copyright © 2026 Folio</Copyright>
     <DefaultItemExcludes>$(DefaultItemExcludes);**/*_wpftmp.csproj</DefaultItemExcludes>
   </PropertyGroup>

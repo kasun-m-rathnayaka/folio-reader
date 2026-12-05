@@ -1,7 +1,7 @@
 /* Folio library: app shell, sidebar, header, books, continue reading, details, search and settings. */
 
 /* ---- shell ------------------------------------------------------------------------------------------------------- */
-.folio-app { height:calc(100% / var(--folio-font-scale)); width:calc(100% / var(--folio-font-scale)); zoom:var(--folio-font-scale); background:var(--folio-bg); }
+.folio-app { height:100%; width:100%; background:var(--folio-bg); }
 .folio-library-shell { display:flex; height:100%; width:100%; }
 .folio-library-shell.is-covered { display:none; }
 .folio-shell-main { min-width:0; display:flex; flex-direction:column; flex:1; }
@@ -14,10 +14,10 @@
 .folio-sidebar nav { display:flex; flex-direction:column; flex:1; min-height:0; }
 .folio-brand { display:flex; align-items:center; min-height:40px; padding:0 12px; margin-bottom:14px; border:0; border-radius:var(--folio-radius); background:none; text-align:left; }
 .folio-wordmark { font-weight:600; letter-spacing:-.02em; font-size:22px; line-height:1; color:var(--folio-text); }
-.folio-nav-section { display:block; margin:0; padding:18px 12px 6px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--folio-text-muted); }
+.folio-nav-section { display:block; margin:0; padding:18px 12px 6px; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--folio-text-muted); }
 .folio-nav-link { display:flex; align-items:center; width:100%; gap:12px; min-height:38px; padding:8px 12px; margin-bottom:2px; border:0; border-radius:var(--folio-radius); background:transparent; color:var(--folio-text-muted); font-size:14px; text-align:left; }
 .folio-nav-link span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
-.folio-nav-link small { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums; color:var(--folio-text-muted); }
+.folio-nav-link small { margin-left:auto; font-size:13px; font-variant-numeric:tabular-nums; color:var(--folio-text-muted); }
 .folio-nav-link:hover { background:var(--folio-surface-hover); color:var(--folio-text); }
 .folio-nav-link.active { background:var(--folio-selected); color:var(--folio-text); font-weight:600; box-shadow:inset 3px 0 0 var(--folio-accent); }
 .folio-shelves-heading { display:flex; align-items:center; justify-content:space-between; padding-right:4px; }
@@ -67,7 +67,7 @@
 .folio-book-details { width:100%; min-width:0; padding:14px 2px 0; }
 .folio-book-details h3 { font-weight:600; font-size:15px; line-height:1.25; height:38px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .folio-book-details p { font-size:13px; color:var(--folio-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:4px 0 6px; }
-.folio-book-meta { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--folio-text-muted); }
+.folio-book-meta { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--folio-text-muted); }
 .folio-book-pages { margin-left:auto; }
 .folio-status-dot { height:6px; width:6px; border-radius:50%; background:var(--folio-text-muted); }
 .folio-status-dot.reading { background:var(--folio-accent); }
@@ -123,7 +123,7 @@
 .folio-details-panel h1 { font-size:40px; }
 .folio-details-author { font-size:15px; color:var(--folio-text-muted); margin-bottom:22px; }
 .folio-details-meta { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 24px; margin:0 0 24px; padding:18px 0; border-top:1px solid var(--folio-hairline); border-bottom:1px solid var(--folio-hairline); }
-.folio-details-meta dt { font-size:12px; font-weight:600; color:var(--folio-text-muted); margin-bottom:2px; }
+.folio-details-meta dt { font-size:13px; font-weight:600; color:var(--folio-text-muted); margin-bottom:2px; }
 .folio-details-meta dd { margin:0; overflow-wrap:anywhere; }
 .folio-details-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 
@@ -154,7 +154,7 @@
 .folio-settings-facts dt { color:var(--folio-text-muted); font-size:13px; }
 .folio-settings-facts dd { display:flex; align-items:center; gap:12px; min-width:0; margin:0; }
 .folio-settings-facts .folio-path { flex:1; min-width:0; }
-.folio-path { font-size:12px; overflow-wrap:anywhere; color:var(--folio-text); }
+.folio-path { font-size:13px; overflow-wrap:anywhere; color:var(--folio-text); }
 
 @media (max-width:1000px) {
   .folio-header-context { display:none; }

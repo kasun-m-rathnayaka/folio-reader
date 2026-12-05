@@ -182,7 +182,7 @@
     [JSInvokable] public Task OnTextSelected(TextSelectionDto selection)
     {
         _activity = DateTimeOffset.UtcNow; _selectionPage = selection.PageIndex; _selectionText = selection.SelectedText; _selectionRects = selection.Rects;
-        _selectionX = selection.ClientX / Preferences.Current.FontScale; _selectionY = selection.ClientY / Preferences.Current.FontScale; _selectionVisible = true; return InvokeAsync(StateHasChanged);
+        _selectionX = selection.ClientX; _selectionY = selection.ClientY; _selectionVisible = true; return InvokeAsync(StateHasChanged);
     }
     [JSInvokable] public Task OnSelectionUnavailable() { Notifications.Add("Select text on one page at a time.", Severity.Info); return Task.CompletedTask; }
     private async Task Highlight((HighlightColor Color, AnnotationType Type) choice) => await CreateAnnotation(choice.Type, choice.Color);

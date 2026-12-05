@@ -26,6 +26,10 @@ font-family of every text element is Inter, and a reader scenario checks that Ct
 between 25 % and 400 %. Check by hand on Windows: pinching on the touchpad never changes the size of the window's
 contents (library, details, settings) and zooms the page smoothly in the reader; Ctrl +/- zoom the page only.
 
+Compact interface (85 %): checked in the harness with an emulated 85 % browser zoom (library, reader, toolbar centring).
+Check by hand on Windows: the title bar reads "Folio"; at Settings → Interface text size 100 % the library, details and
+reader look about 15 % smaller than before and nothing is clipped; 125 % and larger still fill the window.
+
 ## October 26 feature update
 
 Shelf rename/reorder/delete, recursive folder and drag/drop import, permanent Trash deletion, PDF-content search, scanned-page OCR text overlays, PDF reading and notebook workflows are now implemented. Reflow, read-aloud, notebook export, and disconnected AI scaffolding have been removed.
