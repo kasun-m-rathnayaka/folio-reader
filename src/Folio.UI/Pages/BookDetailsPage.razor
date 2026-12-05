@@ -20,7 +20,7 @@ else if (_book != null)
 {
     <section class="folio-details" @ref="_root" aria-labelledby="folio-details-title">
         <div class="folio-details-stage" data-book-id="@_book.Id">
-            <button class="folio-details-cover" aria-label="@($"Open {_book.Title}")" @onclick="Read"><CssBook Book="_book" Height="380" Pose="CssBook.BookPose.Front" Interactive="false" /></button>
+            <button class="folio-details-cover" aria-label="@($"Open {_book.Title}")" @onclick="Read"><BookCover Book="_book" Height="380" Interactive="false" /></button>
         </div>
         <div class="folio-details-panel">
             <div class="folio-eyebrow">[ BOOK DETAILS ]</div>

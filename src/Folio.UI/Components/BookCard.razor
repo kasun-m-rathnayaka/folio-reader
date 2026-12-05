@@ -1,6 +1,6 @@
 <article class="folio-book-card @(ListMode ? "list-mode" : "")" data-book-id="@Book.Id" @onfocusin="() => OnFocused.InvokeAsync(Book)">
     <button class="folio-book-open" @onclick="() => OnOpen.InvokeAsync(Book)" disabled="@Trash" aria-label="@BookGeometry.AccessibleName(Book)">
-        <CssBook Book="Book" Height="@(ListMode ? 64 : 176)" Pose="@(ListMode ? CssBook.BookPose.Front : CssBook.BookPose.ThreeQuarter)" Interactive="@(!ListMode && !Trash)" />
+        <BookCover Book="Book" Height="@(ListMode ? 64 : 176)" Interactive="@(!ListMode && !Trash)" />
         <div class="folio-book-details"><h3 title="@Book.Title">@Book.Title</h3><p>@(string.IsNullOrWhiteSpace(Book.Author) ? "Unknown author" : Book.Author)</p>
             <div class="folio-book-meta"><span class="folio-status-dot @Book.Status.ToString().ToLowerInvariant()"></span><span>@StatusText</span><span class="folio-book-pages">@Book.PageCount @(Book.PageCount == 1 ? "page" : "pages")</span></div>
             @if (Book.Status == ReadingStatus.Reading) { <div class="folio-progress-track"><span style="width: @Progress%;"></span></div> }

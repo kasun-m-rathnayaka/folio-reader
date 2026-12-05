@@ -3,7 +3,7 @@
 {
     <section class="folio-hero" aria-labelledby="folio-hero-title">
         <div class="folio-hero-body">
-            <div class="folio-hero-book" data-book-id="@book.Id" @onclick="() => OnOpen.InvokeAsync(book)"><CssBook Book="book" Height="300" /></div>
+            <div class="folio-hero-book" data-book-id="@book.Id" @onclick="() => OnOpen.InvokeAsync(book)"><BookCover Book="book" Height="260" /></div>
             <div class="folio-hero-copy">
                 <div class="folio-eyebrow">[ CONTINUE READING ]</div>
                 <h1 id="folio-hero-title" class="folio-display">@book.Title</h1>

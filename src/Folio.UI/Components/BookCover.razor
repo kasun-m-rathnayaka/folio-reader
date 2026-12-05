@@ -1,0 +1,24 @@
+@using System.Globalization
+@inject IBookUrlResolver Urls
+@* A flat book cover: the PDF's first page, or the title on a coloured card when there is no cover image.
+   Decorative: the surrounding button names the book. *@
+<div class="folio-cover @(Interactive ? "is-interactive" : "") @Class" style="--cover-h:@(Height.ToString("0.#", CultureInfo.InvariantCulture))px" aria-hidden="true">
+    @if (_cover != null && !_failed) { <img src="@_cover" alt="" loading="lazy" decoding="async" draggable="false" @onerror="() => _failed = true" /> }
+    else { <div class="folio-cover-plain"><span class="folio-cover-plain-title">@Book.Title</span><span class="folio-cover-plain-author">@Book.Author</span></div> }
+</div>
+@code {
+    [Parameter, EditorRequired] public Book Book { get; set; } = default!;
+    /// <summary>Cover height in pixels; the width follows a 2:3 book proportion.</summary>
+    [Parameter] public double Height { get; set; } = 220;
+    /// <summary>Lifts slightly on hover and focus of the surrounding card.</summary>
+    [Parameter] public bool Interactive { get; set; } = true;
+    [Parameter] public string? Class { get; set; }
+    private string? _cover, _coverKey; private bool _failed;
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = $"{Book.Id}|{Book.CoverPath}";
+        if (_coverKey == key) return;
+        _coverKey = key; _failed = false;
+        _cover = string.IsNullOrWhiteSpace(Book.CoverPath) ? null : await Urls.GetCoverUrlAsync(Book);
+    }
+}

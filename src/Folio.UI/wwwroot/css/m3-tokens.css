@@ -15,7 +15,6 @@
   --folio-text:#EDEBE6; --folio-text-muted:#9A968E;
   --folio-hairline:rgba(237,235,230,0.14); --folio-hairline-strong:rgba(237,235,230,0.26);
   --folio-accent-default:#D9B98C; --folio-accent:var(--folio-accent-default);
-  --folio-page-cream:#EFE8D8;
   --folio-font-display:'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --folio-font-ui:'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --folio-font-mono:'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
