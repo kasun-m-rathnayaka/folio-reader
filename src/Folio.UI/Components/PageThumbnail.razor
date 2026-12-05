@@ -1,19 +1,29 @@
 @inject IJSRuntime JS
-<button class="folio-thumbnail @(IsCurrent ? "active" : "")" @onclick="() => OnSelect.InvokeAsync(PageIndex)" aria-label="@($"Go to page {PageIndex + 1}")">
-    @if (_image != null) { <img src="@_image" alt="" /> } else { <div class="folio-thumbnail-placeholder">@(_failed ? "Preview unavailable" : "Loading…")</div> }
+<button class="folio-thumbnail @(IsCurrent ? "active" : "")" @onclick="() => OnSelect.InvokeAsync(PageIndex)" aria-label="@($"Go to page {PageIndex + 1}")" aria-current="@(IsCurrent ? "page" : null)">
+    <span class="folio-thumbnail-frame">
+        <canvas @ref="_canvas" width="110" height="146" aria-hidden="true"></canvas>
+        @if (_state != State.Drawn) { <span class="folio-thumbnail-placeholder">@(_state == State.Failed ? "Preview unavailable" : "Loading…")</span> }
+    </span>
     <span>Page @(PageIndex + 1)</span>
 </button>
 @code {
     [Parameter] public int PageIndex { get; set; }
     [Parameter] public bool IsCurrent { get; set; }
     [Parameter] public EventCallback<int> OnSelect { get; set; }
-    private string? _image; private int _previous = -1; private bool _failed;
+    private enum State { Loading, Drawn, Failed }
+    private ElementReference _canvas; private int _drawn = -1; private State _state;
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_previous == PageIndex) return;
-        _previous = PageIndex; _image = null; _failed = false;
-        try { _image = await JS.InvokeAsync<string?>("folioReader.getThumbnail", PageIndex); }
-        catch (JSException) { _failed = true; }
-        StateHasChanged();
+        // The side panel virtualizes and reuses this component for other pages: redraw only when the page changes.
+        if (_drawn == PageIndex) return;
+        var page = _drawn = PageIndex;
+        if (_state != State.Loading) { _state = State.Loading; StateHasChanged(); }
+        State next;
+        try { next = await JS.InvokeAsync<bool>("folioReader.drawThumbnail", _canvas, page) ? State.Drawn : State.Loading; }
+        catch (JSException) { next = State.Failed; }
+        catch (JSDisconnectedException) { return; }
+        catch (TaskCanceledException) { return; }
+        if (page != PageIndex || next == _state) return;
+        _state = next; StateHasChanged();
     }
 }

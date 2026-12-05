@@ -63,7 +63,8 @@
     </div>
     @if (_inReader) { <CascadingValue Value="this" IsFixed="true">@Body</CascadingValue> }
     <NotificationCenter>
-    @if (_importing || _importResults.Count > 0)
+    @* A finished summary waits in the library; while reading, only a running import (with its Stop button) shows. *@
+    @if (_importing || (_importResults.Count > 0 && !_inReader))
     {
         <section class="folio-notification-card folio-import-panel" aria-live="polite">
             <div class="folio-notification-heading"><Icon Svg="@(_importResults.Any(r => r.Error != null) ? Icons.Outlined.ErrorOutline : Icons.Outlined.Info)" Small="true" /><strong>@(_importing ? "Importing books" : _importCancelled ? "Import stopped" : _importResults.Any(r => r.Error != null) ? "Import finished with issues" : "Import complete")</strong>

@@ -50,6 +50,15 @@ try {
   const fonts=served.filter(path=>path.startsWith('/lib/pdfjs/standard_fonts/'));
   assert.ok(fonts.some(path=>path.endsWith('LiberationSans-Regular.ttf')),`Standard fonts served: ${JSON.stringify(fonts)}`);
   results.push({scenario:'Non-embedded standard fonts load from the bundled PDF.js assets',passed:true,fonts:fonts.length});
+  const thumbnail=await page.evaluate(async()=>{
+    const canvas=document.createElement('canvas');document.body.append(canvas);
+    const drawn=await window.folioReader.drawThumbnail(canvas,0);
+    const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;let ink=0;
+    for(let i=0;i<data.length;i+=4) if(data[i+3]>0&&data[i]<200) ink++;
+    canvas.remove();return {drawn,width:canvas.width,height:canvas.height,ink};
+  });
+  assert.ok(thumbnail.drawn&&thumbnail.width>0&&thumbnail.width<=220&&thumbnail.ink>20,JSON.stringify(thumbnail));
+  results.push({scenario:'Page previews draw straight into a canvas',passed:true,thumbnail});
 
   await page.evaluate(()=>{
     const span=Array.from(document.querySelectorAll('[data-page-index="0"] .textLayer span')).find(s=>s.textContent.startsWith('In a world'));

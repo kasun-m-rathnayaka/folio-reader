@@ -330,13 +330,25 @@ class FolioReaderEngine {
         const page = await this.pdfDoc.getPage(index + 1), content = await page.getTextContent();
         return { text: content.items.map(i => i.str || '').join(' '), items: [] };
     }
-    async getThumbnail(index) {
-        if (!this.pdfDoc || this.disposed) return null;
+    // Side-panel previews draw straight into the panel's canvas: no PNG encoding and no data URL through .NET. The
+    // panel recycles canvases while scrolling, so a newer request for the same canvas cancels the older one.
+    async drawThumbnail(canvas, index) {
+        if (!this.pdfDoc || this.disposed || !canvas?.getContext) return false;
+        this.thumbnailTasks ??= new WeakMap();
+        this.thumbnailTasks.get(canvas)?.cancel();
+        const request = {}; this.thumbnailTasks.set(canvas, { cancel() { request.cancelled = true; } });
         const page = await this.pdfDoc.getPage(index + 1);
-        const base = page.getViewport({ scale: 1 }), viewport = page.getViewport({ scale: 110 / base.width });
-        const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-        const result = canvas.toDataURL('image/png'); canvas.width = canvas.height = 0; return result;
+        if (this.disposed || request.cancelled) return false;
+        const base = page.getViewport({ scale: 1, rotation: this.rotation });
+        const fit = Math.min(110 / base.width, 146 / base.height), ratio = Math.min(2, window.devicePixelRatio || 1);
+        const viewport = page.getViewport({ scale: fit * ratio, rotation: this.rotation });
+        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        canvas.style.width = `${Math.round(base.width * fit)}px`; canvas.style.height = `${Math.round(base.height * fit)}px`;
+        const task = page.render({ canvasContext: canvas.getContext('2d'), viewport });
+        this.thumbnailTasks.set(canvas, task);
+        try { await task.promise; return true; }
+        catch (error) { if (error?.name === 'RenderingCancelledException') return false; throw error; }
+        finally { if (this.thumbnailTasks.get(canvas) === task) this.thumbnailTasks.delete(canvas); }
     }
     async search(query, forward = true) {
         if (!this.pdfDoc || !query.trim()) return;
@@ -396,7 +408,7 @@ class FolioReaderEngine {
         this.container?.replaceChildren();
     }
 }
-const methods = ['loadDocument','goToPage','setZoom','setFitWidth','setFitPage','setLayoutMode','setRotation','search','clearSearch','getPageText','getThumbnail','drawAnnotations','pulseAnnotation','setDogEar','clearSelectionBox','applyTheme'];
+const methods = ['loadDocument','goToPage','setZoom','setFitWidth','setFitPage','setLayoutMode','setRotation','search','clearSearch','getPageText','drawThumbnail','drawAnnotations','pulseAnnotation','setDogEar','clearSelectionBox','applyTheme'];
 window.folioReader = {
     engine: null,
     get pdfDoc() { return this.engine?.pdfDoc; },
