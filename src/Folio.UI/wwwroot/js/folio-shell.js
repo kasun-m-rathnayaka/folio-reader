@@ -5,7 +5,6 @@ window.folioShell = {
         root.style.setProperty('--folio-font-scale', preferences.fontScale || 1);
         this.motionPreference = preferences.motion || 'system';
         this.applyMotion();
-        root.dataset.libraryStyle = preferences.libraryStyle || '3d';
         window.chrome?.webview?.postMessage({ kind: 'theme-changed', darkMode: !!preferences.darkMode });
     },
     // SET-1: Full, Reduced or Off; "system" follows prefers-reduced-motion and keeps following it.
@@ -16,46 +15,16 @@ window.folioShell = {
         document.documentElement.dataset.motion = level;
         return level;
     },
-    // LIB-2: the marquee moves only when the featured book changes, never on its own.
-    centerMarquee(container) {
-        const current = container?.querySelector('.is-current');
-        if (!current) return;
-        const left = current.offsetLeft - (container.clientWidth - current.clientWidth) / 2;
-        container.scrollTo({ left, behavior: this.motion === 'full' ? 'smooth' : 'instant' });
-    },
     focusElement(id) { document.getElementById(id)?.focus({ preventScroll: true }); },
     setSceneKeyTarget(reference) { this.sceneKeyTarget = reference; },
     get motion() { return document.documentElement.dataset.motion || 'full'; },
-    async waitFor(selector, timeout = 800) {
-        const started = performance.now();
-        while (performance.now() - started < timeout) {
-            const element = document.querySelector(selector);
-            if (element) return element;
-            // Not requestAnimationFrame: rendering is paused inside a view transition's update callback.
-            await new Promise(resolve => setTimeout(resolve, 16));
-        }
-        return null;
-    },
-    find(selector) {
-        if (!selector) return null;
-        return /^[.#\[]/.test(selector) ? document.querySelector(selector) : document.getElementById(selector);
-    },
-    // OPN-3: without the 3D stage, a same-document View Transition morphs the book into the reader page (and back).
-    // Reduced motion keeps only the 150 ms root crossfade; Off, or a browser without View Transitions, cuts instantly.
-    async navigateWithTransition(url, fromSelector, toSelector) {
+    // Library ↔ reader: a 150 ms crossfade where View Transitions exist; motion "off" switches instantly.
+    async navigateWithFade(url) {
         const navigate = () => window.Blazor.navigateTo(url);
-        const level = this.motion;
-        if (!document.startViewTransition || level === 'off') { navigate(); return; }
-        const from = level === 'full' ? this.find(fromSelector) : null;
-        if (from) from.style.viewTransitionName = 'folio-book';
-        const transition = document.startViewTransition(async () => {
-            if (from) from.style.viewTransitionName = '';
-            navigate();
-            const to = await this.waitFor(toSelector);
-            if (from && to) to.style.viewTransitionName = 'folio-book';
-        });
+        if (!document.startViewTransition || this.motion === 'off') { navigate(); return; }
+        const transition = document.startViewTransition(navigate);
         transition.ready.catch(() => {});
-        transition.finished.catch(() => {}).finally(() => document.querySelectorAll('[style*="view-transition-name"]').forEach(e => e.style.viewTransitionName = ''));
+        transition.finished.catch(() => {});
         await transition.updateCallbackDone.catch(() => {});
     },
     async colorModule() { return this._color ??= await import(new URL('_content/Folio.UI/js/folio-color.mjs', document.baseURI).href); },

@@ -75,7 +75,6 @@
     private Task Focus(Book book) { if (_focused?.Id == book.Id) return Task.CompletedTask; _focused = book; StateHasChanged(); return Task.CompletedTask; }
     /// <summary>The book the bottom bar and keyboard shortcuts act on: the hovered/focused card, else the hero book.</summary>
     public Book? FocusedBook => _focused ?? _hero?.Current;
-    public bool StepHero(int delta) { if (_hero == null || _focused != null) return false; _hero.Step(delta); return true; }
     private record LibraryRow(IReadOnlyList<Book> Books);
     protected override void OnInitialized() { _grid = Preferences.Current.GridView; _reference = DotNetObjectReference.Create(this); }
     protected override async Task OnParametersSetAsync()

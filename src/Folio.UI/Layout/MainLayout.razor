@@ -13,13 +13,12 @@
 @inject NavigationManager Navigation
 @inject FolioNavigator Navigator
 @inject LibraryEvents Events
-@inject StageState Stage
 
 <MudThemeProvider Theme="_theme" IsDarkMode="@Preferences.Current.DarkMode" />
 <MudPopoverProvider />
 <MudDialogProvider />
-<div class="folio-app @PhaseClass" data-theme="@(Preferences.Current.DarkMode ? "dark" : "light")">
-    <div class="folio-library-shell @(Preferences.Current.SidebarCollapsed ? "sidebar-collapsed" : "") @(_inReader && Stage.Phase == StagePhase.None ? "is-covered" : "") @(Stage.Scene != null && Stage.Available ? "stage-on" : "")" inert="@(_inReader || Stage.Phase != StagePhase.None)">
+<div class="folio-app" data-theme="@(Preferences.Current.DarkMode ? "dark" : "light")">
+    <div class="folio-library-shell @(Preferences.Current.SidebarCollapsed ? "sidebar-collapsed" : "") @(_inReader ? "is-covered" : "")" inert="@_inReader">
         <button type="button" class="folio-skip-link" @onclick="SkipToContent">Skip to content</button>
         <aside class="folio-sidebar" aria-label="Main navigation">
             <button class="folio-brand" @onclick="() => Go(FolioRoutes.Home)" aria-label="Folio home" title="Folio home">
@@ -64,7 +63,6 @@
                 <button class="folio-icon-button" title="Import folder" aria-label="Import folder" @onclick="ImportFolder" disabled="@_importing"><MudIcon Icon="@Icons.Material.Outlined.CreateNewFolder" /></button>
                 }
             </header>
-            <div class="folio-stage-layer"><StageHost @ref="_stage" Suspended="@(_inReader && Stage.Phase is StagePhase.None)" /></div>
             <main id="folio-main" class="folio-page-body" tabindex="-1">
                 @if (!_inReader) { <CascadingValue Value="this" IsFixed="true">@Body</CascadingValue> }
             </main>
@@ -88,8 +86,6 @@
 </div>
 @code {
     private string _search = "";
-    private StageHost? _stage;
-    private string PhaseClass => Stage.Phase switch { StagePhase.Opening => "stage-opening", StagePhase.Handoff => "stage-handoff", StagePhase.Closing => "stage-closing", _ => "" };
     private bool _inReader;
     private RouteInfo _route = new();
     private LibraryCounts _counts = new(0, 0, 0, 0, 0);
@@ -150,7 +146,6 @@
     {
         Inbox.Changed += ImportQueued;
         Navigation.LocationChanged += LocationChanged;
-        Stage.Changed += StageChanged;
         UpdateRoute();
         await RefreshNavigation();
     }
@@ -202,9 +197,7 @@
         {
             darkMode = p.DarkMode, fontScale = p.FontScale,
             motion = p.Motion.ToString().ToLowerInvariant(),
-            libraryStyle = p.LibraryStyle == LibraryStyle.TwoD ? "2d" : "3d",
         });
-        if (_stage != null) await _stage.ApplyPreferencesAsync();
         StateHasChanged();
     }
     private async Task ManageShelves()
@@ -273,6 +266,5 @@
         Preferences.Save(Preferences.Current with { BackupReminderAt = DateTimeOffset.UtcNow });
         Notifications.Add("Your books are stored in this browser, which can clear its storage. Export a backup from Settings to keep them safe.", Severity.Info, "Back up your library");
     }
-    public void Dispose() { Inbox.Changed -= ImportQueued; Navigation.LocationChanged -= LocationChanged; Stage.Changed -= StageChanged; _importCancellation?.Cancel(); }
-    private void StageChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() { Inbox.Changed -= ImportQueued; Navigation.LocationChanged -= LocationChanged; _importCancellation?.Cancel(); }
 }

@@ -17,16 +17,6 @@
                 <label><input type="radio" name="folio-motion" checked="@(Preferences.Current.Motion == value)" @onchange="() => Save(Preferences.Current with { Motion = value })" /><span>@label</span><small>@hint</small></label>
             }
         </fieldset>
-        <fieldset class="folio-settings-choice"><legend>Library style</legend>
-            <label><input type="radio" name="folio-style" checked="@(Preferences.Current.LibraryStyle == LibraryStyle.ThreeD)" @onchange="() => Save(Preferences.Current with { LibraryStyle = LibraryStyle.ThreeD })" /><span>3D</span><small>Books on a stage. Falls back to 2D when this device cannot draw 3D.</small></label>
-            <label><input type="radio" name="folio-style" checked="@(Preferences.Current.LibraryStyle == LibraryStyle.TwoD)" @onchange="() => Save(Preferences.Current with { LibraryStyle = LibraryStyle.TwoD })" /><span>2D</span><small>Flat pages with CSS books. Lightest on battery and older graphics.</small></label>
-        </fieldset>
-        <fieldset class="folio-settings-choice"><legend>3D quality</legend>
-            @foreach (var (value, label, hint) in QualityChoices)
-            {
-                <label><input type="radio" name="folio-quality" checked="@(Preferences.Current.Quality == value)" @onchange="() => Save(Preferences.Current with { Quality = value })" /><span>@label</span><small>@hint</small></label>
-            }
-        </fieldset>
     </div>
     @if (Platform.SupportsLibraryBackup && Backup != null)
     {
@@ -52,15 +42,9 @@
     private static readonly (MotionPreference, string, string)[] MotionChoices =
     [
         (MotionPreference.System, "Match system", "Follows your device's reduce-motion setting."),
-        (MotionPreference.Full, "Full", "Books turn, tilt and travel."),
-        (MotionPreference.Reduced, "Reduced", "No idle motion or camera travel; short crossfades."),
+        (MotionPreference.Full, "Full", "Short fades and hover feedback."),
+        (MotionPreference.Reduced, "Reduced", "Fades only; no hover movement."),
         (MotionPreference.Off, "Off", "Instant changes."),
-    ];
-    private static readonly (StageQuality, string, string)[] QualityChoices =
-    [
-        (StageQuality.Auto, "Auto", "Lowers detail if drawing becomes slow."),
-        (StageQuality.High, "High", "Sharpest books and soft shadows."),
-        (StageQuality.Low, "Low", "Lower resolution, no shadows."),
     ];
     private ILibraryBackupService? Backup => Services.GetService(typeof(ILibraryBackupService)) as ILibraryBackupService;
     private StorageStatus? _storage;
