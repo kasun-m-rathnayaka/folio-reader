@@ -10,24 +10,51 @@ public class WpfFilePickerService : IFilePickerService
 {
     public Task<string?> PickFolderAsync()
     {
-        var dialog = new OpenFolderDialog { Title = "Import PDFs from folder", Multiselect = false };
+        var dialog = new OpenFolderDialog { Title = "Add a folder of PDFs", Multiselect = false };
         return Task.FromResult(dialog.ShowDialog(System.Windows.Application.Current.MainWindow) == true ? dialog.FolderName : null);
     }
     public Task<IReadOnlyList<string>> PickPdfFilesAsync()
     {
         var dialog = new OpenFileDialog
         {
-            Filter = "PDF Documents (*.pdf)|*.pdf|All Files (*.*)|*.*",
+            Filter = "PDF documents (*.pdf)|*.pdf|All files (*.*)|*.*",
             Multiselect = true,
-            Title = "Import Books into Folio"
+            Title = "Add books to Folio"
         };
 
-        if (dialog.ShowDialog() == true && dialog.FileNames.Length > 0)
+        if (dialog.ShowDialog(System.Windows.Application.Current.MainWindow) == true && dialog.FileNames.Length > 0)
         {
             return Task.FromResult<IReadOnlyList<string>>(dialog.FileNames);
         }
 
         return Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
+    }
+
+    public Task<string?> PickSaveFileAsync(string suggestedFileName, string typeName, string extension)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = $"Save {typeName.ToLowerInvariant()}",
+            FileName = suggestedFileName,
+            DefaultExt = extension,
+            AddExtension = true,
+            OverwritePrompt = true,
+            Filter = $"{typeName} (*{extension})|*{extension}",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        };
+        return Task.FromResult(dialog.ShowDialog(System.Windows.Application.Current.MainWindow) == true ? dialog.FileName : null);
+    }
+
+    public Task<string?> PickOpenFileAsync(string typeName, string extension)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = $"Choose a {typeName.ToLowerInvariant()}",
+            Filter = $"{typeName} (*{extension})|*{extension}|All files (*.*)|*.*",
+            Multiselect = false,
+            CheckFileExists = true
+        };
+        return Task.FromResult(dialog.ShowDialog(System.Windows.Application.Current.MainWindow) == true ? dialog.FileName : null);
     }
 
 }

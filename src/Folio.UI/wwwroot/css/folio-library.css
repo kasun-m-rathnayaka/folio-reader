@@ -150,6 +150,10 @@
 .folio-storage-status { color:var(--folio-text-muted); }
 .folio-shortcuts { display:grid; grid-template-columns:1fr auto; gap:10px 24px; margin:0; color:var(--folio-text-muted); }
 .folio-shortcuts dd { margin:0; color:var(--folio-text); }
+.folio-settings-facts { display:grid; grid-template-columns:max-content 1fr; gap:10px 20px; align-items:center; margin:0 0 14px; }
+.folio-settings-facts dt { color:var(--folio-text-muted); font-size:13px; }
+.folio-settings-facts dd { display:flex; align-items:center; gap:12px; min-width:0; margin:0; }
+.folio-settings-facts .folio-path { flex:1; min-width:0; }
 .folio-path { font-family:var(--folio-font-mono); font-size:12px; overflow-wrap:anywhere; color:var(--folio-text); }
 
 @media (max-width:1000px) {

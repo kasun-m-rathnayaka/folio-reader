@@ -23,13 +23,28 @@
             <p class="folio-muted">One file with your books, highlights, bookmarks and reading positions. Restore it on this or another PC.</p>
             @if (_storage != null)
             {
-                <p class="folio-storage-status">Your library uses @FormatBytes(_storage.UsedBytes) on this PC.</p>
+                <p class="folio-storage-status">Your library uses @FormatBytes(_storage.UsedBytes) on this PC@(_storage.QuotaBytes > _storage.UsedBytes ? $", with {FormatBytes(_storage.QuotaBytes - _storage.UsedBytes)} free on the drive" : "").</p>
             }
             <div class="folio-settings-actions">
                 <FolioButton Label="Export backup…" Icon="@Icons.Outlined.FileDownload" Disabled="@_busy" OnClick="ExportBackup" />
                 <FolioButton Label="Restore from backup…" Icon="@Icons.Outlined.FileUpload" Disabled="@_busy" OnClick="ImportBackup" />
             </div>
             @if (_busy) { <ProgressBar Value="@(_progress * 100)" Label="Backup progress" /> }
+        </div>
+    }
+    @if (Folders != null && _folders != null)
+    {
+        <div class="folio-settings-group"><h2>Troubleshooting</h2>
+            <dl class="folio-settings-facts">
+                <dt>Library folder</dt><dd><span class="folio-path">@_folders.LibraryFolder</span><FolioButton Small="true" Label="Open" Icon="@Icons.Outlined.FolderOpen" AriaLabel="Open the library folder" OnClick="() => Open(_folders.LibraryFolder)" /></dd>
+                <dt>Logs</dt><dd><span class="folio-path">@_folders.LogsFolder</span><FolioButton Small="true" Label="Open" Icon="@Icons.Outlined.FolderOpen" AriaLabel="Open the logs folder" OnClick="() => Open(_folders.LogsFolder)" /></dd>
+                <dt>Browser cache</dt><dd><span class="folio-path">@_folders.BrowserCacheFolder</span><span class="folio-muted">@FormatBytes(_folders.BrowserCacheBytes)</span></dd>
+            </dl>
+            <p class="folio-muted">If pages draw wrongly or Folio feels slow after an update, clearing the browser cache often helps. Your books, highlights and positions are not affected.</p>
+            <div class="folio-settings-actions">
+                @if (_folders.BrowserCacheClearPending) { <p class="folio-muted" role="status">The browser cache will be cleared the next time Folio starts.</p> }
+                else { <FolioButton Label="Clear browser cache" Icon="@Icons.Outlined.CleaningServices" OnClick="ClearBrowserCache" /> }
+            </div>
         </div>
     }
     <div class="folio-settings-group"><h2>Keyboard shortcuts</h2><dl class="folio-shortcuts">
@@ -46,10 +61,30 @@
         (MotionPreference.Off, "Off", "Instant changes."),
     ];
     private ILibraryBackupService? Backup => Services.GetService(typeof(ILibraryBackupService)) as ILibraryBackupService;
+    private IAppFoldersService? Folders => Services.GetService(typeof(IAppFoldersService)) as IAppFoldersService;
     private StorageStatus? _storage;
+    private AppFolders? _folders;
     private bool _busy;
     private double _progress;
-    protected override async Task OnInitializedAsync() { if (Backup != null) _storage = await Backup.GetStorageStatusAsync(); }
+    protected override async Task OnInitializedAsync()
+    {
+        if (Backup != null) _storage = await Backup.GetStorageStatusAsync();
+        if (Folders != null) _folders = await Folders.GetFoldersAsync();
+    }
+
+    private async Task Open(string folder)
+    {
+        try { await Folders!.OpenFolderAsync(folder); }
+        catch (Exception ex) { Notifications.Add(ex.Message, Severity.Error, "Could not open the folder"); }
+    }
+
+    private async Task ClearBrowserCache()
+    {
+        if (!await ConfirmActionDialog.ShowAsync(Dialogs, "Clear the browser cache?", "Folio deletes its browser cache the next time it starts. Pages may take a moment longer to appear the first time after that.", "Clear at next start", danger: false)) return;
+        await Folders!.ClearBrowserCacheOnNextStartAsync();
+        _folders = await Folders.GetFoldersAsync();
+        Notifications.Add("Restart Folio to finish clearing the cache.", Severity.Info, "Browser cache");
+    }
     private static string FormatBytes(long bytes) => bytes >= 1 << 30 ? $"{bytes / (double)(1 << 30):0.0} GB" : bytes >= 1 << 20 ? $"{bytes / (double)(1 << 20):0.0} MB" : $"{bytes / 1024.0:0} KB";
     private Progress<double> Reporter() => new(p => { _progress = p; StateHasChanged(); });
 
@@ -59,6 +94,7 @@
         try
         {
             var result = await Backup!.ExportAsync(Reporter());
+            if (!result.Completed) return;
             Notifications.Add($"Saved {result.FileName} with {result.Books} {(result.Books == 1 ? "book" : "books")}.", Severity.Success, "Backup exported");
         }
         catch (Exception ex) { Notifications.Add(ex.Message, Severity.Error, "Backup failed"); }

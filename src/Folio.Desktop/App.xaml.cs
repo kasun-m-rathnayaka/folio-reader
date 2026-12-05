@@ -50,6 +50,8 @@ public partial class App : System.Windows.Application
                 services.AddFolioApplication();
                 services.AddFolioUI();
                 services.AddSingleton<IFilePickerService, Folio.Desktop.Services.WpfFilePickerService>();
+                services.AddSingleton<ILibraryBackupService, Folio.Infrastructure.Backup.LibraryBackupService>();
+                services.AddSingleton<IAppFoldersService, Folio.Desktop.Services.AppFoldersService>();
                 services.AddSingleton<IExternalLinkService, Folio.Desktop.Services.ExternalLinkService>();
 
                 services.AddSingleton<MainWindow>();
