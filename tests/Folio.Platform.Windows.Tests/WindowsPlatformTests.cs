@@ -19,7 +19,6 @@ public class WindowsPlatformTests
             Assert.IsType<WindowsBatteryMonitor>(provider.GetRequiredService<IBatteryMonitor>());
             Assert.IsType<WinRtPdfRasterizer>(provider.GetRequiredService<IPdfRasterizer>());
             Assert.IsType<VirtualHostBookUrlResolver>(provider.GetRequiredService<IBookUrlResolver>());
-            Assert.False(provider.GetRequiredService<IPlatformCapabilities>().IsBrowser);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }

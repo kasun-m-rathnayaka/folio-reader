@@ -37,7 +37,7 @@ const scan = async (dir, filter) => {
     }
 };
 await scan(resolve(root, 'wwwroot'), /\.(css|js|mjs)$/);
-for (const page of ['src/Folio.Web/wwwroot/index.html', 'src/Folio.Desktop/wwwroot/index.html', 'src/Folio.Web/wwwroot/service-worker.published.js'])
+for (const page of ['src/Folio.Desktop/wwwroot/index.html'])
     if (existsSync(resolve(repo, page)) && remote.test(await readFile(resolve(repo, page), 'utf8'))) fail(`${page} references a remote URL`);
 console.log('Verified no remote URLs in styles, scripts or host pages.');
 if (process.exitCode) throw new Error('Asset verification failed.');

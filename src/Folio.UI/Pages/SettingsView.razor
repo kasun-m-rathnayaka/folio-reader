@@ -1,5 +1,4 @@
 @inject IAppPreferencesService Preferences
-@inject IPlatformCapabilities Platform
 @inject IServiceProvider Services
 @inject IDialogService Dialogs
 @inject NotificationService Notifications
@@ -18,10 +17,10 @@
             }
         </fieldset>
     </div>
-    @if (Platform.SupportsLibraryBackup && Backup != null)
+    @if (Backup != null)
     {
         <div class="folio-settings-group"><h2 class="folio-eyebrow">[ LIBRARY BACKUP ]</h2>
-            <p class="folio-muted">Your books live in this browser's private storage. Browsers can clear it, so keep a backup: one file with your books, highlights, bookmarks and reading positions.</p>
+            <p class="folio-muted">One file with your books, highlights, bookmarks and reading positions. Restore it on this or another PC.</p>
             @if (_storage != null)
             {
                 <p class="folio-mono folio-storage-status">@FormatBytes(_storage.UsedBytes) USED · @(_storage.Persistent ? "PROTECTED FROM CLEARING" : "MAY BE CLEARED BY THE BROWSER")</p>
@@ -50,7 +49,7 @@
     private StorageStatus? _storage;
     private bool _busy;
     private double _progress;
-    protected override async Task OnInitializedAsync() { if (Platform.SupportsLibraryBackup && Backup != null) _storage = await Backup.GetStorageStatusAsync(); }
+    protected override async Task OnInitializedAsync() { if (Backup != null) _storage = await Backup.GetStorageStatusAsync(); }
     private static string FormatBytes(long bytes) => bytes >= 1 << 30 ? $"{bytes / (double)(1 << 30):0.0} GB" : bytes >= 1 << 20 ? $"{bytes / (double)(1 << 20):0.0} MB" : $"{bytes / 1024.0:0} KB";
     private Progress<double> Reporter() => new(p => { _progress = p; StateHasChanged(); });
 
@@ -60,7 +59,6 @@
         try
         {
             var result = await Backup!.ExportAsync(Reporter());
-            Preferences.Save(Preferences.Current with { BackupReminderAt = DateTimeOffset.UtcNow });
             Notifications.Add($"Saved {result.FileName} with {result.Books} {(result.Books == 1 ? "book" : "books")}.", Severity.Success, "Backup exported");
         }
         catch (Exception ex) { Notifications.Add(ex.Message, Severity.Error, "Backup failed"); }
@@ -69,7 +67,7 @@
 
     private async Task ImportBackup()
     {
-        if (!await ConfirmActionDialog.ShowAsync(Dialogs, "Restore from a backup?", "Your current library in this browser will be replaced by the backup's books, highlights, bookmarks and positions.", "Choose backup", detail: "Export a backup first if you want to keep what is here now.")) return;
+        if (!await ConfirmActionDialog.ShowAsync(Dialogs, "Restore from a backup?", "Your current library will be replaced by the backup's books, highlights, bookmarks and positions.", "Choose backup", detail: "Export a backup first if you want to keep what is here now.")) return;
         _busy = true; _progress = 0;
         try
         {

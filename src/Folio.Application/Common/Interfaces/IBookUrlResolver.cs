@@ -4,7 +4,7 @@ namespace Folio.Application.Common.Interfaces;
 
 /// <summary>
 /// Turns a book's stored PDF and cover into URLs the web view can load. Desktop maps the managed folders to the
-/// <c>folio.books</c> and <c>folio.covers</c> virtual hosts; the browser creates blob URLs from private file storage.
+/// <c>folio.books</c> and <c>folio.covers</c> virtual hosts.
 /// </summary>
 public interface IBookUrlResolver
 {

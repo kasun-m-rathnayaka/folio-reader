@@ -15,7 +15,6 @@ public static class WindowsPlatformServiceCollectionExtensions
         services.Replace(ServiceDescriptor.Singleton<IBatteryMonitor, WindowsBatteryMonitor>());
         services.Replace(ServiceDescriptor.Singleton<IPdfRasterizer, WinRtPdfRasterizer>());
         services.Replace(ServiceDescriptor.Singleton<IBookUrlResolver, VirtualHostBookUrlResolver>());
-        services.Replace(ServiceDescriptor.Singleton<IPlatformCapabilities, DesktopPlatformCapabilities>());
         return services;
     }
 }

@@ -1,7 +1,7 @@
 namespace Folio.Application.Common.Interfaces;
 
 /// <summary>
-/// Manages app storage: on desktop a folder under %LocalAppData%\Folio\; in the browser, private file storage (OPFS).
+/// Manages app storage: a folder under %LocalAppData%\Folio\ unless --data-root moves it.
 /// </summary>
 public interface IFileStore
 {

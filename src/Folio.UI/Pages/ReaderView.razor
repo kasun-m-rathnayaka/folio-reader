@@ -17,7 +17,6 @@
 @inject NotificationService Notifications
 @inject IJSRuntime JS
 @inject IBookUrlResolver Urls
-@inject IPlatformCapabilities Platform
 @inject ILogger<ReaderView> Logger
 @implements IAsyncDisposable
 
@@ -40,7 +39,7 @@
                     {
                         <MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Large" /><h2>@(_passwordRequired ? "This PDF is password protected" : "We couldn’t open this book")</h2><p>@_error</p>
                         @if (_passwordRequired) { <input class="folio-input-field" type="password" aria-label="PDF password" placeholder="Password" @bind="_password" /> }
-                        <div class="d-flex gap-2"><button class="folio-primary-btn" @onclick="Retry">@(_passwordRequired ? "Unlock PDF" : "Try again")</button>@if (Platform.CanRelinkBooks) { <button class="folio-subtle-btn" @onclick="Locate">Locate PDF</button> }<button class="folio-subtle-btn" @onclick="Back">Back to library</button></div>
+                        <div class="d-flex gap-2"><button class="folio-primary-btn" @onclick="Retry">@(_passwordRequired ? "Unlock PDF" : "Try again")</button><button class="folio-subtle-btn" @onclick="Locate">Locate PDF</button><button class="folio-subtle-btn" @onclick="Back">Back to library</button></div>
                     }
                     else { <MudProgressCircular Indeterminate="true" Size="Size.Small" aria-label="Opening your book" /><p>Opening your book…</p> }
                 </div>
@@ -105,7 +104,7 @@
     {
         _loaded = false; _error = null; StateHasChanged();
         var url = await Urls.GetBookUrlAsync(Book);
-        if (url == null) { _error = Platform.CanRelinkBooks ? "The managed PDF is missing. Locate the original document to restore it; your highlights are kept." : "This book's PDF is missing from this browser's storage. Import it again; your highlights are kept."; return; }
+        if (url == null) { _error = "The managed PDF is missing. Locate the original document to restore it; your highlights are kept."; return; }
         await JS.InvokeVoidAsync("folioReader.loadDocument", url, _page, _offset, _zoom, _mode == ReaderViewMode.SinglePage ? "single" : "continuous", _password);
     }
     private async Task Retry() { await Reader.DisposeAsync(); await Reader.InitAsync("folio-pdf-container", _reference!); await OpenDocument(); }

@@ -4,8 +4,7 @@ namespace Folio.Application.Common.Interfaces;
 public enum MotionPreference { System, Full, Reduced, Off }
 
 public record AppPreferences(bool DarkMode = true, bool GridView = true, bool SidebarCollapsed = false,
-    double FontScale = 1, MotionPreference Motion = MotionPreference.System,
-    DateTimeOffset? BackupReminderAt = null);
+    double FontScale = 1, MotionPreference Motion = MotionPreference.System);
 
 public interface IAppPreferencesService
 {

@@ -4,8 +4,7 @@ public sealed record BackupResult(bool Completed, int Books, int Files, string? 
 public sealed record StorageStatus(bool Persistent, long UsedBytes, long QuotaBytes);
 
 /// <summary>
-/// Exports the whole library (database, PDFs, covers) as one archive and restores it (WEB-4). The browser needs this:
-/// its storage can be evicted and cannot be copied like a folder. Desktop libraries are plain folders.
+/// Exports the whole library (database, PDFs, covers) as one archive and restores it.
 /// </summary>
 public interface ILibraryBackupService
 {
