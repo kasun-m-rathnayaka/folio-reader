@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test ../../tests/Folio.Reader.Tests/*.test.mjs",
-    "check": "node --check wwwroot/js/folio-reader.js && node --check wwwroot/js/folio-shell.js && node scripts/verify-assets.mjs",
+    "check": "node --check wwwroot/js/folio-reader.js && node --check wwwroot/js/folio-shell.js && node scripts/verify-assets.mjs && node scripts/check-site.mjs",
     "test:reader": "node ../../tests/Folio.Reader.Tests/reader.integration.mjs",
     "vendor:pdfjs": "node scripts/vendor-pdfjs.mjs"
   },
