@@ -83,6 +83,9 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<IAppFoldersService, Folio.Desktop.Services.AppFoldersService>();
                 services.AddSingleton<IExternalLinkService, Folio.Desktop.Services.ExternalLinkService>();
                 services.AddSingleton<IAppInfoService, Folio.Desktop.Services.AppInfoService>();
+                services.AddSingleton<Folio.Desktop.Services.VelopackUpdateService>();
+                services.AddSingleton<IAppUpdateService>(sp => sp.GetRequiredService<Folio.Desktop.Services.VelopackUpdateService>());
+                services.AddHostedService(sp => sp.GetRequiredService<Folio.Desktop.Services.VelopackUpdateService>());
 
                 services.AddSingleton<MainWindow>();
             })

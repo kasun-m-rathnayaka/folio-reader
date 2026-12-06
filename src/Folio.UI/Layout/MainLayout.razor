@@ -12,6 +12,7 @@
 @inject NavigationManager Navigation
 @inject FolioNavigator Navigator
 @inject LibraryEvents Events
+@inject IServiceProvider Services
 
 <div class="folio-app" data-theme="@(Preferences.Current.DarkMode ? "dark" : "light")">
     <div class="folio-library-shell @(Preferences.Current.SidebarCollapsed ? "sidebar-collapsed" : "") @(_inReader ? "is-covered" : "")" inert="@_inReader">
@@ -37,6 +38,10 @@
             </div>
             </nav>
             <div class="folio-sidebar-bottom">
+                @if (_updates?.Status is { State: UpdateState.Ready } ready)
+                {
+                    <FolioButton Label="Restart to update" Icon="@Icons.Outlined.Restore" Variant="FolioButton.ButtonVariant.Primary" Small="true" Tooltip="@($"Folio {ready.Version} is ready. Restart to install it.")" OnClick="RestartToUpdate" />
+                }
                 <button class="folio-nav-link @Active(_route.Trash)" aria-current="@Current(_route.Trash)" @onclick="() => Go(FolioRoutes.Trash)" title="Trash"><Icon Svg="@Icons.Outlined.Delete" /><span>Trash</span><small>@_counts.Trash</small></button>
                 <button class="folio-nav-link @Active(_route.Settings)" aria-current="@Current(_route.Settings)" @onclick="() => Go(FolioRoutes.Settings)" title="Settings"><Icon Svg="@Icons.Outlined.Settings" /><span>Settings</span></button>
             </div>
@@ -125,8 +130,22 @@
     private static string? Current(bool active) => active ? "page" : null;
     private void Go(string url) => Navigator.Go(url);
 
+    private IAppUpdateService? _updates;
+    private UpdateState _lastUpdateState;
+    private void RestartToUpdate() => _updates?.RestartToUpdate();
+    private void UpdateChanged() => _ = InvokeAsync(() =>
+    {
+        var state = _updates?.Status.State;
+        if (state == UpdateState.Ready && _lastUpdateState != UpdateState.Ready)
+            Notifications.Add($"Folio {_updates!.Status.Version} is ready. Restart to install it.", Severity.Info, "Update ready");
+        _lastUpdateState = state ?? UpdateState.Unavailable;
+        StateHasChanged();
+    });
+
     protected override async Task OnInitializedAsync()
     {
+        _updates = Services.GetService(typeof(IAppUpdateService)) as IAppUpdateService;
+        if (_updates != null) { _lastUpdateState = _updates.Status.State; _updates.Changed += UpdateChanged; }
         Inbox.Changed += ImportQueued;
         Navigation.LocationChanged += LocationChanged;
         UpdateRoute();
@@ -264,5 +283,5 @@
         await Task.Delay(TimeSpan.FromSeconds(10));
         if (!_importing && _importResults.SequenceEqual(shown)) { _importResults.Clear(); await InvokeAsync(StateHasChanged); }
     }
-    public void Dispose() { Inbox.Changed -= ImportQueued; Navigation.LocationChanged -= LocationChanged; _importCancellation?.Cancel(); _searchDelay?.Cancel(); }
+    public void Dispose() { if (_updates != null) _updates.Changed -= UpdateChanged; Inbox.Changed -= ImportQueued; Navigation.LocationChanged -= LocationChanged; _importCancellation?.Cancel(); _searchDelay?.Cancel(); }
 }

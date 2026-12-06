@@ -3,6 +3,7 @@
 @inject DialogService Dialogs
 @inject NotificationService Notifications
 @inject NavigationManager Navigation
+@implements IDisposable
 <section class="folio-settings-page">
     <h1 class="folio-display">Settings</h1><p class="folio-muted">A comfortable reading space, saved on this device.</p>
     <div class="folio-settings-group"><h2>Appearance</h2>
@@ -54,6 +55,15 @@
                 <dt>Version</dt><dd><span>@AppInfo.Current.Version</span><span class="folio-muted">@ChannelText(AppInfo.Current.Channel)</span></dd>
                 <dt>Licence</dt><dd><span>Copyright © 2026 Kasun Rathnayaka. All rights reserved.</span></dd>
             </dl>
+            @if (Updates is { Status.State: not UpdateState.Unavailable })
+            {
+                <label class="folio-switch"><input type="checkbox" role="switch" checked="@Preferences.Current.AutoUpdate" @onchange="e => Save(Preferences.Current with { AutoUpdate = e.Value is true })" /><span class="folio-switch-track" aria-hidden="true"></span><span>Check for updates automatically</span></label>
+                <p class="folio-muted" role="status">@UpdateText(Updates.Status)</p>
+                <div class="folio-settings-actions">
+                    @if (Updates.Status.State == UpdateState.Ready) { <FolioButton Label="Restart to update" Variant="FolioButton.ButtonVariant.Primary" Icon="@Icons.Outlined.Restore" OnClick="() => Updates.RestartToUpdate()" /> }
+                    else { <FolioButton Label="Check for updates" Icon="@Icons.Outlined.Restore" Disabled="@(Updates.Status.State is UpdateState.Checking or UpdateState.Downloading)" OnClick="() => Updates.CheckNowAsync()" /> }
+                </div>
+            }
             <p class="folio-muted">Folio keeps everything on this PC. It has no account and collects no data@(AppInfo.Current.Channel == DistributionChannel.DirectDownload ? ", and only contacts GitHub to look for updates" : "").</p>
             <div class="folio-settings-actions">
                 <FolioButton Label="Report a problem" Icon="@Icons.Outlined.Info" OnClick="ReportProblem" />
@@ -75,7 +85,19 @@
         (MotionPreference.Reduced, "Reduced", "Fades only; no hover movement."),
         (MotionPreference.Off, "Off", "Instant changes."),
     ];
+    private Action? _updateHandler;
+    public void Dispose() { if (_updateHandler != null && Updates != null) Updates.Changed -= _updateHandler; }
     private IAppInfoService? AppInfo => Services.GetService(typeof(IAppInfoService)) as IAppInfoService;
+    private IAppUpdateService? Updates => Services.GetService(typeof(IAppUpdateService)) as IAppUpdateService;
+    private static string UpdateText(UpdateStatus status) => status.State switch
+    {
+        UpdateState.Checking => "Checking for updates…",
+        UpdateState.Downloading => $"Downloading Folio {status.Version}…",
+        UpdateState.Ready => $"Folio {status.Version} is ready. Restart to install it.",
+        UpdateState.UpToDate => "Folio is up to date.",
+        UpdateState.Failed => status.Message ?? "Folio could not check for updates.",
+        _ => "Folio checks GitHub for new versions about once a day.",
+    };
     private IExternalLinkService? Links => Services.GetService(typeof(IExternalLinkService)) as IExternalLinkService;
     private static string ChannelText(DistributionChannel channel) => channel switch
     {
@@ -97,6 +119,7 @@
     private double _progress;
     protected override async Task OnInitializedAsync()
     {
+        if (Updates != null) { _updateHandler = () => _ = InvokeAsync(StateHasChanged); Updates.Changed += _updateHandler; }
         if (Backup != null) _storage = await Backup.GetStorageStatusAsync();
         if (Folders != null) _folders = await Folders.GetFoldersAsync();
     }

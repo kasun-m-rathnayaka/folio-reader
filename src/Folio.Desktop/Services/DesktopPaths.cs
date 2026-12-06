@@ -38,6 +38,14 @@ public static class DesktopPaths
             : null;
     }
 
+    /// <summary>Used by the uninstaller: the browser cache is disposable, the library is not touched.</summary>
+    public static void DeleteWebViewCacheQuietly()
+    {
+        try { if (Directory.Exists(WebViewDataFolder)) Directory.Delete(WebViewDataFolder, recursive: true); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     /// <summary>Creates the WebView2 folder, first deleting it when the user asked to clear the cache.</summary>
     public static string PrepareWebViewDataFolder()
     {

@@ -22,6 +22,7 @@ public class CleanupCompatibilityTests
             Assert.False(preferences.Current.GridView);
             Assert.True(preferences.Current.SidebarCollapsed);
             Assert.Equal(1.25, preferences.Current.FontScale);
+            Assert.True(preferences.Current.AutoUpdate); // settings written before updates existed keep them on
             Assert.Equal(Folio.Application.Common.Interfaces.MotionPreference.Reduced, preferences.Current.Motion);
             preferences.Save(preferences.Current);
             var saved = File.ReadAllText(path);

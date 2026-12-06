@@ -35,3 +35,17 @@ public class ChannelDetectionTests
     public void Version_DropsBuildMetadata(string? informational, string expected) =>
         Assert.Equal(expected, Folio.Desktop.Services.AppInfoService.CleanVersion(informational, new Version(0, 2, 0, 0)));
 }
+
+public class OpenWithRegistrationTests
+{
+    [Fact]
+    public void Entries_AddFolioToOpenWith_WithoutTakingOverTheDefault()
+    {
+        var entries = Folio.Desktop.Services.OpenWithRegistration.Entries(@"C:\Users\x\AppData\Local\FolioReader\current\Folio.Desktop.exe");
+        Assert.Contains(entries, e => e.SubKey == @"Software\Classes\.pdf\OpenWithProgids" && e.Name == "Folio.PDF");
+        Assert.Contains(entries, e => e.SubKey.EndsWith(@"shell\open\command") && e.Value.EndsWith("\"%1\""));
+        // Nothing sets the .pdf default value or a UserChoice: Windows keeps asking the user what to use.
+        Assert.DoesNotContain(entries, e => e.SubKey == @"Software\Classes\.pdf" && e.Name is null);
+        Assert.All(entries, e => Assert.StartsWith(@"Software\Classes\", e.SubKey));
+    }
+}

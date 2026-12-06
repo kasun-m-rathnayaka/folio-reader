@@ -1,5 +1,8 @@
 name: Verify Folio
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -58,8 +61,13 @@ jobs:
           npm run check
           npm test
           npm run test:reader
-      - name: Publish release package
-        run: dotnet publish src/Folio.Desktop -c Release --no-build --no-restore --self-contained false -o .artifacts/release
-      - name: Build installer
+      - name: Publish (self-contained, so users need no .NET install)
+        run: dotnet publish src/Folio.Desktop -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -p:Version=0.0.1 -o .artifacts/publish
+      - name: Package the website download (Velopack)
         shell: pwsh
-        run: ./installer/build-installer.ps1 -Version 0.0.0-ci -SourceDir .artifacts/release
+        run: |
+          dotnet tool install --global vpk --version 1.2.161
+          vpk pack --packId FolioReader --packVersion 0.0.1 --packDir .artifacts/publish --mainExe Folio.Desktop.exe `
+            --packTitle "Folio Reader" --packAuthors "Kasun Rathnayaka" --icon src/Folio.Desktop/Assets/folio.ico `
+            --framework webview2 --outputDir .artifacts/velopack
+          if (!(Test-Path .artifacts/velopack/FolioReader-win-Setup.exe)) { throw 'The setup program was not produced.' }

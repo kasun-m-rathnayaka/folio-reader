@@ -8,28 +8,47 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  desktop:
-    # The Windows build attached to a GitHub release for version tags (v1.2.3).
+  verify:
+    # Nothing is published unless the same build and tests as every push pass.
+    uses: ./.github/workflows/verify.yml
+  publish:
+    needs: verify
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
+    env:
+      REPO_URL: https://github.com/${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Publish
-        run: dotnet publish src/Folio.Desktop -c Release --self-contained false -o .artifacts/release
-      - name: Package
-        shell: pwsh
-        run: Compress-Archive -Path .artifacts/release/* -DestinationPath "Folio-${{ github.ref_name }}-win-x64.zip"
-      - name: Installer
+      - name: Version from the tag (v1.2.3 -> 1.2.3)
+        id: version
         shell: pwsh
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
-          ./installer/build-installer.ps1 -Version $version -SourceDir .artifacts/release
-          Copy-Item ".artifacts/installer/Folio-$version-setup.exe" "Folio-${{ github.ref_name }}-setup.exe"
-      - name: Create release
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Tag '${{ github.ref_name }}' is not v<major>.<minor>.<patch>." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Publish (self-contained)
+        run: dotnet publish src/Folio.Desktop -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -p:Version=${{ steps.version.outputs.version }} -o .artifacts/publish
+      - name: Package for the website download (Velopack)
         shell: pwsh
+        run: |
+          dotnet tool install --global vpk --version 1.2.161
+          # Earlier releases let Velopack build small delta updates; the first release has none to download.
+          vpk download github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir .artifacts/velopack
+          $sign = @()
+          if ($env:SIGN_PARAMS) { $sign = @('--signParams', $env:SIGN_PARAMS) }
+          vpk pack --packId FolioReader --packVersion ${{ steps.version.outputs.version }} --packDir .artifacts/publish --mainExe Folio.Desktop.exe `
+            --packTitle "Folio Reader" --packAuthors "Kasun Rathnayaka" --icon src/Folio.Desktop/Assets/folio.ico `
+            --framework webview2 --outputDir .artifacts/velopack @sign
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "Folio-${{ github.ref_name }}-setup.exe" "Folio-${{ github.ref_name }}-win-x64.zip" --title "Folio ${{ github.ref_name }}" --generate-notes
+          SIGN_PARAMS: ${{ secrets.SIGN_PARAMS }}
+      - name: Publish the GitHub release
+        shell: pwsh
+        run: |
+          vpk upload github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir .artifacts/velopack `
+            --releaseName "Folio Reader ${{ steps.version.outputs.version }}" --tag ${{ github.ref_name }} --publish
+          $notes = gh api -X POST "repos/${{ github.repository }}/releases/generate-notes" -f tag_name=${{ github.ref_name }} --jq .body
+          gh release edit ${{ github.ref_name }} --notes "$notes"
