@@ -27,6 +27,11 @@ for scale in (100, 125, 150, 200, 400):
     tile(f"Square150x150Logo.scale-{scale}.png", round(150 * f), round(150 * f))
     tile(f"Wide310x150Logo.scale-{scale}.png", round(310 * f), round(150 * f), .75)
     tile(f"StoreLogo.scale-{scale}.png", round(50 * f), round(50 * f), .9)
+# The manifest names these unqualified files and makeappx requires them to exist; Windows scales them (drawn at 200 %).
+tile("Square44x44Logo.png", 88, 88, .9)
+tile("Square150x150Logo.png", 300, 300)
+tile("Wide310x150Logo.png", 620, 300, .75)
+tile("StoreLogo.png", 100, 100, .9)
 for size in (16, 24, 32, 48, 256):
     tile(f"Square44x44Logo.targetsize-{size}.png", size, size, .95)
     tile(f"Square44x44Logo.targetsize-{size}_altform-unplated.png", size, size, .95)
