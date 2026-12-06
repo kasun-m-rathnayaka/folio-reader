@@ -3,9 +3,9 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Company>Folio</Company>
+    <Company>Kasun Rathnayaka</Company>
     <Product>Folio</Product>
-    <Copyright>Copyright © 2026 Folio</Copyright>
+    <Copyright>Copyright © 2026 Kasun Rathnayaka. All rights reserved.</Copyright>
     <DefaultItemExcludes>$(DefaultItemExcludes);**/*_wpftmp.csproj</DefaultItemExcludes>
   </PropertyGroup>
 </Project>

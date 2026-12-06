@@ -47,6 +47,21 @@
             </div>
         </div>
     }
+    @if (AppInfo != null)
+    {
+        <div class="folio-settings-group"><h2>About Folio</h2>
+            <dl class="folio-settings-facts">
+                <dt>Version</dt><dd><span>@AppInfo.Current.Version</span><span class="folio-muted">@ChannelText(AppInfo.Current.Channel)</span></dd>
+                <dt>Licence</dt><dd><span>Copyright © 2026 Kasun Rathnayaka. All rights reserved.</span></dd>
+            </dl>
+            <p class="folio-muted">Folio keeps everything on this PC. It has no account and collects no data@(AppInfo.Current.Channel == DistributionChannel.DirectDownload ? ", and only contacts GitHub to look for updates" : "").</p>
+            <div class="folio-settings-actions">
+                <FolioButton Label="Report a problem" Icon="@Icons.Outlined.Info" OnClick="ReportProblem" />
+                <FolioButton Label="Licence and notices" Icon="@Icons.Outlined.Description" OnClick="() => OpenLink(AboutLinks.Notices)" />
+                <FolioButton Label="Privacy" Icon="@Icons.Outlined.Info" OnClick="() => OpenLink(AboutLinks.Privacy)" />
+            </div>
+        </div>
+    }
     <div class="folio-settings-group"><h2>Keyboard shortcuts</h2><dl class="folio-shortcuts">
         <dt>Open focused book</dt><dd>Enter</dd><dt>Book details</dt><dd>D</dd><dt>Shelf 1–9</dt><dd>1 – 9</dd><dt>Back</dt><dd>Esc</dd>
         <dt>Find in book</dt><dd>Ctrl F</dd><dt>Go to page</dt><dd>Ctrl G</dd><dt>Bookmark page</dt><dd>Ctrl D</dd><dt>Reader commands</dt><dd>Ctrl K</dd><dt>Focus mode</dt><dd>F11</dd></dl></div>
@@ -60,6 +75,20 @@
         (MotionPreference.Reduced, "Reduced", "Fades only; no hover movement."),
         (MotionPreference.Off, "Off", "Instant changes."),
     ];
+    private IAppInfoService? AppInfo => Services.GetService(typeof(IAppInfoService)) as IAppInfoService;
+    private IExternalLinkService? Links => Services.GetService(typeof(IExternalLinkService)) as IExternalLinkService;
+    private static string ChannelText(DistributionChannel channel) => channel switch
+    {
+        DistributionChannel.MicrosoftStore => "Microsoft Store (updates through the Store)",
+        DistributionChannel.DirectDownload => "Direct download",
+        _ => "Development build",
+    };
+    private Task ReportProblem() => OpenLink(AboutLinks.ReportProblem(AppInfo!.Current));
+    private async Task OpenLink(string url)
+    {
+        try { await Links!.OpenAsync(new Uri(url)); }
+        catch (Exception ex) { Notifications.Add(ex.Message, Severity.Error, "Could not open the link"); }
+    }
     private ILibraryBackupService? Backup => Services.GetService(typeof(ILibraryBackupService)) as ILibraryBackupService;
     private IAppFoldersService? Folders => Services.GetService(typeof(IAppFoldersService)) as IAppFoldersService;
     private StorageStatus? _storage;

@@ -1,0 +1,23 @@
+Folio — End-User Licence and Notice
+
+Copyright (c) 2026 Kasun Rathnayaka. All rights reserved.
+
+The Folio source code, artwork and documentation in this repository are published so that people can read and review
+them. They are not open source. Except as stated below, no one may copy, modify, redistribute, sublicense or sell them, or
+use them to build another product, without written permission from the copyright holder.
+
+Use of the Folio application. The copyright holder grants you a free, non-exclusive, non-transferable licence to install
+and use the unmodified Folio application, as published through the Microsoft Store or the official Folio releases, on your
+own devices for personal or internal business use, and to make backup copies of it. You may not reverse engineer or
+decompile the application except where the law allows it despite this restriction, or remove this notice.
+
+Third-party components included in Folio (for example PDF.js, Inter, Material Icons, PdfPig, SQLite and .NET) are
+licensed to you under their own licences, listed in THIRD-PARTY-NOTICES.md. Nothing in this notice restricts your rights
+under those licences.
+
+Your files. Folio does not change your PDFs and stores your library only on your own computer. You keep all rights in
+your documents.
+
+THE APPLICATION IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. TO THE FULLEST EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE APPLICATION. Keep a backup of important documents.
