@@ -48,10 +48,6 @@ jobs:
       - name: Package for the Microsoft Store (MSIX, unsigned: Partner Center signs it)
         shell: pwsh
         run: ./packaging/msix/build-msix.ps1 -Version ${{ steps.version.outputs.version }} -PublishDir .artifacts/publish -OutDir .artifacts/msix
-        env:
-          STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
-          STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
-          STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}
       - name: Publish the GitHub release
         shell: pwsh
         run: |
