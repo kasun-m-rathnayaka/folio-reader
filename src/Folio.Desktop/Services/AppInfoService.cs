@@ -1,13 +1,12 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Text;
 using Folio.Application.Common.Interfaces;
 
 namespace Folio.Desktop.Services;
 
 public sealed class AppInfoService : IAppInfoService
 {
-    public AppInfoService() => Current = new AppInfo(ReadVersion(), DetectChannel(IsPackaged(), IsVelopackInstall()), RuntimeInformation.OSDescription);
+    public AppInfoService() => Current = new AppInfo(ReadVersion(), DetectChannel(PackageIdentity.IsPackaged, VelopackInstall.IsInstalled), RuntimeInformation.OSDescription);
 
     public AppInfo Current { get; }
 
@@ -26,16 +25,4 @@ public sealed class AppInfoService : IAppInfoService
         var assembly = Assembly.GetEntryAssembly() ?? typeof(AppInfoService).Assembly;
         return CleanVersion(assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion, assembly.GetName().Version);
     }
-
-    // A process with package identity (the Microsoft Store build) has a package full name; others get APPMODEL_ERROR_NO_PACKAGE.
-    private static bool IsPackaged()
-    {
-        uint length = 0;
-        return GetCurrentPackageFullName(ref length, null) != 15700;
-    }
-
-    private static bool IsVelopackInstall() => VelopackInstall.IsInstalled;
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, StringBuilder? packageFullName);
 }

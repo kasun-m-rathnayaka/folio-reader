@@ -34,3 +34,14 @@ public class DesktopPathsTests
     public void ClearCacheMarker_IsBesideTheCache() =>
         Assert.Equal(DesktopPaths.LocalAppDataRoot, Path.GetDirectoryName(DesktopPaths.ClearWebViewCacheMarker));
 }
+
+public class PackageIdentityTests
+{
+    [Fact]
+    public void OutsideTheStore_FolioIsNotPackaged_AndKeepsItsDataUnderLocalAppData()
+    {
+        Assert.False(PackageIdentity.IsPackaged);
+        Assert.Null(PackageIdentity.LocalStateFolder);
+        Assert.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), DesktopPaths.LocalAppDataRoot);
+    }
+}

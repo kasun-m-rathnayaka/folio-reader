@@ -71,3 +71,6 @@ jobs:
             --packTitle "Folio Reader" --packAuthors "Kasun Rathnayaka" --icon src/Folio.Desktop/Assets/folio.ico `
             --framework webview2 --outputDir .artifacts/velopack
           if (!(Test-Path .artifacts/velopack/FolioReader-win-Setup.exe)) { throw 'The setup program was not produced.' }
+      - name: Package for the Microsoft Store (MSIX, unsigned)
+        shell: pwsh
+        run: ./packaging/msix/build-msix.ps1 -Version 0.0.1 -PublishDir .artifacts/publish -OutDir .artifacts/msix

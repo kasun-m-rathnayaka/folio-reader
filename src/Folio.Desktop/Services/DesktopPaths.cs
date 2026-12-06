@@ -11,8 +11,9 @@ namespace Folio.Desktop.Services;
 /// </summary>
 public static class DesktopPaths
 {
-    public static string LocalAppDataRoot =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio");
+    /// <summary>%LocalAppData%\Folio, or the Store package's LocalState\Folio (also on the system drive).</summary>
+    public static string LocalAppDataRoot { get; } = Path.Combine(
+        PackageIdentity.LocalStateFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio");
 
     public static string WebViewDataFolder => WebViewDataFolderUnder(LocalAppDataRoot);
 

@@ -74,7 +74,7 @@ public partial class App : System.Windows.Application
 #if DEBUG
                 services.AddBlazorWebViewDeveloperTools();
 #endif
-                services.AddFolioInfrastructure(options => options.RootDirectory = dataRoot);
+                services.AddFolioInfrastructure(options => options.RootDirectory = libraryRoot);
                 services.AddFolioWindowsPlatform();
                 services.AddFolioApplication();
                 services.AddFolioUI();
