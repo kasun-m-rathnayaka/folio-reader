@@ -11,44 +11,5 @@ jobs:
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
-    env:
-      REPO_URL: https://github.com/${{ github.repository }}
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-      - name: Version from the tag (v1.2.3 -> 1.2.3)
-        id: version
-        shell: pwsh
-        run: |
-          $version = '${{ github.ref_name }}'.TrimStart('v')
-          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Tag '${{ github.ref_name }}' is not v<major>.<minor>.<patch>." }
-          "version=$version" >> $env:GITHUB_OUTPUT
-      - name: Publish (self-contained)
-        run: dotnet publish src/Folio.Desktop -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -p:Version=${{ steps.version.outputs.version }} -o .artifacts/publish
-      - name: Package for the website download (Velopack)
-        shell: pwsh
-        run: |
-          dotnet tool install --global vpk --version 1.2.161
-          # Earlier releases let Velopack build small delta updates; the first release has none to download.
-          vpk download github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir .artifacts/velopack
-          $sign = @()
-          if ($env:SIGN_PARAMS) { $sign = @('--signParams', $env:SIGN_PARAMS) }
-          vpk pack --packId FolioReader --packVersion ${{ steps.version.outputs.version }} --packDir .artifacts/publish --mainExe Folio.Desktop.exe `
-            --packTitle "Folio Reader" --packAuthors "Kasun Rathnayaka" --icon src/Folio.Desktop/Assets/folio.ico `
-            --framework webview2 --outputDir .artifacts/velopack @sign
-        env:
-          SIGN_PARAMS: ${{ secrets.SIGN_PARAMS }}
-      - name: Package for the Microsoft Store (MSIX, unsigned: Partner Center signs it)
-        shell: pwsh
-        run: ./packaging/msix/build-msix.ps1 -Version ${{ steps.version.outputs.version }} -PublishDir .artifacts/publish -OutDir .artifacts/msix
-      - name: Publish the GitHub release
-        shell: pwsh
-        run: |
-          vpk upload github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir .artifacts/velopack `
-            --releaseName "Folio Reader ${{ steps.version.outputs.version }}" --tag ${{ github.ref_name }} --publish
-          $notes = gh api -X POST "repos/${{ github.repository }}/releases/generate-notes" -f tag_name=${{ github.ref_name }} --jq .body
-          gh release edit ${{ github.ref_name }} --notes "$notes"
-          Get-ChildItem .artifacts/msix/*.msix | ForEach-Object { gh release upload ${{ github.ref_name }} $_.FullName --clobber }
+      - run: echo hi
