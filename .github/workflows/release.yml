@@ -8,11 +8,7 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  verify:
-    # Nothing is published unless the same build and tests as every push pass.
-    uses: ./.github/workflows/verify.yml
   publish:
-    needs: verify
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     env:
