@@ -15,10 +15,9 @@ previews). A scripted run of the shared UI in a Blazor Server harness covered me
 dialogs (Esc, backdrop, focus return), shelf creation, theme switching, details, go to page, the reader menu and the
 command palette with no console errors, and was reviewed in dark and light screenshots.
 
-Windows (CI): build, Desktop and Platform.Windows tests, reader tests on Edge, publish and installer compilation run on
-every push. Still to check by hand on a Windows PC: `%LocalAppData%\Folio\WebView2` is created and nothing appears next
-to the executable; importing a large folder and scrolling the library stay smooth; the installer, "Open with" and
-uninstall prompts; backup and restore between two PCs.
+Windows (CI): build, Desktop and Platform.Windows tests, reader tests on Edge, a self-contained publish, the Velopack installer pack and the MSIX package run on
+every push; the website check runs with `npm run check`. Still to check by hand on a Windows PC: `%LocalAppData%\Folio\WebView2` is created and nothing appears next
+to the executable; importing a large folder and scrolling the library stay smooth; install `FolioReader-win-Setup.exe` and check Start menu and uninstall; a newer tag makes the app show "Restart to update"; "Open with" on a PDF while Folio runs imports into the running window; sideload the MSIX; backup and restore between two PCs.
 
 Reader polish (Inter only, centred page navigator, clipped title, pinch zoom): the toolbar was measured in the harness at
 1230, 1000 and 760 px (navigator centre equals window centre, long title ellipsised, no overflow), the computed

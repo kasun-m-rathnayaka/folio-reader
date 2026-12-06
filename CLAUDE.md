@@ -6,7 +6,7 @@ docs/Folio-PDF-Reader-Spec.md (superseded where the decision log differs).
 
 ## Workflow
 - After each step: build, run the tests that apply, commit. Record any change to a decision in docs/decisions.md with the reason.
-- A change is done only when CI passes, including the Windows job (it also compiles the installer).
+- A change is done only when CI passes, including the Windows job (it also publishes self-contained, packs the Velopack installer and builds the MSIX).
 - If a gate fails twice for the same reason, stop, write down what failed and why, and ask.
 
 ## Commands
@@ -16,7 +16,8 @@ docs/Folio-PDF-Reader-Spec.md (superseded where the decision log differs).
 - JS: cd src/Folio.UI && npm ci && npm run check && npm test
 - Reader engine: cd src/Folio.UI && npm run test:reader (set FOLIO_BROWSER_PATH to a Chromium binary on Linux)
 - PDF.js update: change the pinned pdfjs-dist, then npm run vendor:pdfjs
-- Installer (Windows): pwsh installer/build-installer.ps1 -Version <x.y.z> -SourceDir <publish folder>
+- Website check: cd src/Folio.UI && node scripts/check-site.mjs (also part of `npm run check`)
+- Release (Windows CI, on a `v<x.y.z>` tag): Velopack installer + MSIX; see docs/releasing.md. Local MSIX: pwsh packaging/msix/build-msix.ps1 -Version <x.y.z> -PublishDir <publish folder> -OutDir <out>
 
 ## Rules
 - Shared projects target net10.0 only. Windows code lives in Folio.Platform.Windows or Folio.Desktop.
@@ -30,7 +31,10 @@ docs/Folio-PDF-Reader-Spec.md (superseded where the decision log differs).
 - Never query SQLite or parse PDFs on the UI thread: go through OffUiThreadLibraryService, ScopedWork or Task.Run.
 - Runtime files stay on the system drive under %LocalAppData%\Folio (WebView2 cache in %LocalAppData%\Folio\WebView2);
   nothing is written next to the executable.
-- No runtime network requests: fonts, scripts, PDF.js data and workers are bundled.
+- No runtime network requests: fonts, scripts, PDF.js data and workers are bundled. The one exception is the Velopack update
+  check against GitHub Releases in the direct-download build (off-switchable in Settings; ADR-011). The website (`site/`) loads nothing remote either.
+- Velopack pack id stays `FolioReader` (program folder `%LocalAppData%\FolioReader`); never `Folio`, which is the library folder.
+- Licence is proprietary (LICENSE); do not add code or assets whose licence conflicts, and list new third-party components in THIRD-PARTY-NOTICES.md.
 - No Stripe Press assets, fonts or copied layouts.
 - Marginalia, the Notebook, OCR and quote with citation are removed: do not reintroduce them.
 - Pin exact versions for pdfjs-dist and playwright.

@@ -2,7 +2,7 @@
 
 A calm, local-first PDF library and reader for Windows, built with .NET 10, WPF + WebView2, Blazor, PDF.js and SQLite.
 Every PDF becomes a book with its own cover; reading happens in a sharp 2D reader. No server, no account, no telemetry,
-and no network requests at run time.
+and no network requests at run time (apart from the optional update check in the downloaded version).
 
 Folio includes shelves, highlights, bookmarks, folder and drag-and-drop import, Trash, search inside PDFs, and library
 backup. Reflow, read-aloud, AI study tools, marginalia, the Notebook, OCR and quote-with-citation are not included;
@@ -14,12 +14,12 @@ Everything lives in your Windows profile on the system drive (C:), never next to
 
 | What | Folder |
 |---|---|
-| Program (installer) | `%LocalAppData%\Programs\Folio` |
+| Program (downloaded version) | `%LocalAppData%\FolioReader` |
 | Library: database, PDFs, covers, text cache, logs | `%LocalAppData%\Folio` |
 | Browser cache (WebView2) | `%LocalAppData%\Folio\WebView2` |
 
-Settings → Troubleshooting shows these folders, opens them in Explorer and can clear the browser cache. Uninstalling
-removes the program and the browser cache and asks before deleting the library.
+Settings → Troubleshooting shows these folders, opens them in Explorer and can clear the browser cache. Uninstalling the
+downloaded version removes the program and the browser cache and keeps the library; the Store version removes its data.
 
 ## Using Folio
 
@@ -39,10 +39,14 @@ removes the program and the browser cache and asks before deleting the library.
 
 ## Install
 
-Download `Folio-<version>-setup.exe` from a release and run it. It installs for your user only and needs no
-administrator rights. Folio needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64)
-and the WebView2 Runtime (built into Windows 11); setup offers their download pages if they are missing. The setup
-program is not code-signed, so Windows SmartScreen may ask you to confirm.
+- **Microsoft Store:** search for "Folio Reader" (link on the website once published).
+- **Download:** get `FolioReader-win-Setup.exe` from the [latest release](https://github.com/kasun-m-rathnayaka/folio-reader/releases/latest).
+  It installs for your user only, needs no administrator rights and no .NET install, and updates itself (switch off in
+  Settings). It is not code-signed yet, so Windows SmartScreen may ask you to choose More info, then Run anyway.
+
+Folio needs Windows 10 version 2004 or later (x64) and the WebView2 Runtime (part of Windows 11 and most Windows 10 PCs).
+Folio is free; see [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The
+[website](site/) and [privacy statement](docs/privacy.md) are in this repository.
 
 ## Develop
 
@@ -86,13 +90,9 @@ changing its version run `npm --prefix src/Folio.UI run vendor:pdfjs`.
 
 ## Release
 
-```powershell
-dotnet publish src/Folio.Desktop -c Release --self-contained false -o .artifacts/release
-pwsh installer/build-installer.ps1 -Version 1.0.0 -SourceDir .artifacts/release
-```
-
-`.github/workflows/release.yml` builds both the zip and the setup program for tags such as `v1.0.0` and attaches them to
-a GitHub release. The Windows CI job compiles the installer on every push.
+Tag `v<major>.<minor>.<patch>` on `main`. CI verifies, publishes self-contained, packs the Velopack installer, builds the
+MSIX, creates the GitHub release and uploads everything. Steps for the Store, the website and the custom domain are in
+[docs/releasing.md](docs/releasing.md); the Store listing text is in [docs/store-listing.md](docs/store-listing.md).
 
 Read [how the application works](docs/how-folio-works.md), the [decision log](docs/decisions.md), the
 [verification record](docs/verification/README.md), and the original [product specification](docs/Folio-PDF-Reader-Spec.md).

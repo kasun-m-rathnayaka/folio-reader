@@ -102,4 +102,4 @@ backup API under the library's write gate.
 | Colours, type, buttons, dialogs | `folio.css`, `FolioButton`, `IconButton`, `FolioDialog` |
 | Reader | `ReaderView`, `ReaderToolbar`, `ReaderSidebar`, `folio-reader.js` |
 | Storage, SQL schema, search, backup | `Folio.Infrastructure` |
-| Windows-only behaviour, folders, installer | `Folio.Platform.Windows`, `Folio.Desktop`, `installer/` |
+| Windows-only behaviour, folders, updates | `Folio.Platform.Windows`, `Folio.Desktop`; packaging in `packaging/`, website in `site/` |

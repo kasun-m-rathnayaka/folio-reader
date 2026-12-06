@@ -2,6 +2,21 @@
 
 This log records architectural, structural, and implementation decisions for the **Folio** desktop PDF reader and library application.
 
+## ADR-011: Distribution — Microsoft Store and an auto-updating download, proprietary licence (2026-12-06)
+- **Status:** Accepted
+- **Context:** Folio is to be shared with other people for free. The Inno Setup installer needed the .NET runtime on the user's PC, had no update path, was unsigned and had no licence file.
+- **Decision:**
+  1. Two channels. The **Microsoft Store** (an MSIX built by CI; Partner Center signs it and Windows updates it) and a **direct download** built with Velopack, updated from GitHub Releases. Both are self-contained (`win-x64`, ReadyToRun), so users install nothing else except the WebView2 runtime that Windows already ships.
+  2. Velopack's pack id is `FolioReader`, so the program installs to `%LocalAppData%\FolioReader`. It must never be `Folio`: that folder is the library (`%LocalAppData%\Folio`), which an update or uninstall must not touch. Packaged (Store) builds keep the library in the package's LocalState folder, still on C:.
+  3. **Network exception to "no runtime network requests":** the direct download checks GitHub Releases for a new version 30 s after start and then every 24 h, and downloads it in the background. It is off in Settings ("Check for updates automatically"), and absent from Store and development builds. Nothing else in Folio uses the network; no data is sent beyond what any HTTPS request reveals (IP address, app version).
+  4. **Licence:** proprietary, "Copyright © 2026 Kasun Rathnayaka. All rights reserved.", with a free end-user grant to use the application. The repository stays public (free GitHub Pages and an anonymous update feed need it), so the source is readable but not reusable. Third-party components keep their own licences (`THIRD-PARTY-NOTICES.md`).
+  5. **Names:** Store listing and installer title are "Folio Reader"; the window title and in-app name stay "Folio".
+  6. One instance per library (named mutex + named pipe): a second launch, such as "Open with" on a PDF, hands its files to the running window. Unhandled exceptions are logged and shown with a way to open the logs. A missing WebView2 runtime produces a message with the download link.
+  7. The website (`site/`, GitHub Pages) is static, bundles its font and makes no external requests; `npm run check` enforces that. The custom domain is added later (`docs/releasing.md`).
+- **Consequences:** The Inno Setup installer (`installer/`) is removed. The direct download is unsigned until a certificate is bought (`SIGN_PARAMS` secret); Windows SmartScreen warns until then. Uninstalling the direct download keeps the library; uninstalling the Store version removes its data, so the About text and the website tell users to export a backup first.
+
+---
+
 ## ADR-010: Folio Lite — Windows only, no 3D, lighter UI (2026-12-05)
 
 The Folio 3D project (a Three.js bookshelf, CSS 3D books, an open-book handoff, and a browser/PWA host) made the app
